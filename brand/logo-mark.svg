@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- lpx64's logo mark: a 5 × 5 pad grid (the Launchpad) with an X of lit pads in the brand colour, in the house
+       style (dark tile, light shapes, one in the brand colour). Run brand/make-brand.sh after changing it. -->
+  <rect width="64" height="64" rx="14" fill="#3a3f46"/>
+  <rect x="9.3" y="9.3" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="18.9" y="9.3" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="28.5" y="9.3" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="38.1" y="9.3" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="47.7" y="9.3" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="9.3" y="18.9" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="18.9" y="18.9" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="28.5" y="18.9" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="38.1" y="18.9" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="47.7" y="18.9" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="9.3" y="28.5" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="18.9" y="28.5" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="28.5" y="28.5" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="38.1" y="28.5" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="47.7" y="28.5" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="9.3" y="38.1" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="18.9" y="38.1" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="28.5" y="38.1" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="38.1" y="38.1" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="47.7" y="38.1" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="9.3" y="47.7" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+  <rect x="18.9" y="47.7" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="28.5" y="47.7" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="38.1" y="47.7" width="7.4" height="7.4" rx="1.6" fill="#d9dcdf" fill-opacity=".3"/>
+  <rect x="47.7" y="47.7" width="7.4" height="7.4" rx="1.6" fill="#e0843a"/>
+</svg>

@@ -1,0 +1,161 @@
+# Protocol notes
+
+What lpx64 relies on, and where each fact comes from. There are four kinds of source:
+
+- **Reference**: Novation's *Launchpad X Programmer's Reference Manual* (the PDF on Novation's site, checked 18 December 2026) and the *Launchpad X User Guide* version 2.0 (firmware 2.0).
+- **ncc**: [taylordotfish/ncc](https://github.com/taylordotfish/ncc), an open-source compiler for Custom modes on Novation devices (AGPL; nothing of its code is in lpx64, only what its source says about the bytes). Its author reports it working on a Launchpad X with firmware 2.0.1. Read 18 December 2026: `src/launchpad/common.rs`, `src/controls/def.rs`, `doc/alsa.md` and its compiled `tests/syx-data/launchpad-x/example.syx`.
+- **Samples**: five Custom Mode files saved by Novation Components and decoded byte by byte (December 2026). Every one of them is read and written back byte for byte (`tests/core.test.mjs`).
+- **Guess**: inferred by analogy with the Launch Control XL 3 (see the xl3mode protocol notes) or from the samples, and **not yet confirmed on a Launchpad X**.
+
+## What the hardware test of v1 showed (December 2026)
+
+Sending modes from lpx64 v1 changed nothing: Custom 1–3 kept their factory contents (Drum Rack, Keys, the blank Lighting mode). v1 sent each mode with its slot number (`00`–`03`) in the place where a file has `7F`. ncc and Components send the file **as it is, with `7F`, while the Launchpad shows the Custom mode to overwrite** (ncc's instructions: "make sure the device is in custom mode … select the mode that you want to overwrite", then send, then read the device's answer). lpx64 v2 does the same: it switches the Launchpad to the slot with the layout command, checks the layout read-back, and only then sends with `7F`.
+
+Treat everything as observed behaviour, not a specification.
+
+## Ports
+
+The Launchpad X shows two USB MIDI ports. **DAW** is for Ableton Live and similar. **MIDI** carries Custom Mode notes and CCs, and lpx64 also uses it for all SysEx.
+
+| System | DAW port | MIDI port (lpx64's default) |
+|---|---|---|
+| Linux / ChromeOS (ALSA, with port names) | `Launchpad X LPX DAW In/Out` | `Launchpad X LPX MIDI In/Out` |
+| Linux (ALSA, without port names) | `Launchpad X MIDI 1` | `Launchpad X MIDI 2` |
+| Windows | `LPX MIDI` (the first port) | `MIDIIN2 (LPX MIDI)` / `MIDIOUT2 (LPX MIDI)` |
+
+Source: guess, from how these systems name a two-port USB device. Check this on the hardware: the editor's gear panel shows the real names, and they can be chosen by hand.
+
+## Custom Mode files (samples)
+
+A mode is one SysEx message:
+
+```
+F0 00 20 29 02 0C        Novation, Launchpad X
+20 00                    custom mode data
+45 40 7F                 45 = write, 40 = part, 7F = the Custom mode shown now (as in every file)
+20 <len> <name>          the mode name, ASCII, at most 16 characters
+21 <len> <bytes>         layout record (see below)
+40+n <id> <n bytes>      one record for each of the 72 controls
+<key> <value> …          8 settings pairs
+F7
+```
+
+- **Controls:** ids `00`–`3F` are the 64 pads, row by row from the **top left** (pad 81 in Novation's 11–88 numbering is id 0, pad 11 is id 56). Ids `40`–`47` are the 8 fader slots. All 72 records are always there. `40 <id>` with no data bytes means **Off**.
+- **Record bytes** (samples, and ncc, which writes them field by field):
+
+| byte | Note (`48`, 8 bytes) | CC (`49`, 9 bytes) | Program change (`49`, 9 bytes) | Fader (`48`, 8 bytes) |
+|---|---|---|---|---|
+| 0 | `01` Note | `02` CC | `03` Program change | `02` CC |
+| 1 | colour (palette 0–127) | colour | colour | colour |
+| 2 | `00` | `00` | `00` | `00` |
+| 3 | channel − 1, `+10` aftertouch, `+20` toggle | channel − 1, `+20` toggle | channel − 1, `+20` (ncc always sets toggle) | channel − 1 |
+| 4 | `+40` global channel, `+04` fixed velocity | `+40` global channel | `+40` global channel | `08` unipolar, `09` bipolar, `+40` global channel |
+| 5 | `00` | `00` | `00` | `00` |
+| 6 | fixed velocity (`00` = as played) | CC number | `00` | CC number |
+| 7 | note number | value when on | program | maximum (`7F`) |
+| 8 | | value when off | program again | minimum (left out when 0) |
+
+- **Byte 3** (ncc): the low 4 bits are the channel; `10` is aftertouch, which ncc sets on every Launchpad X note pad (every Components sample has it too); `20` is Toggle. A CC toggle whose on and off values are the same acts as a trigger (ncc's example says so): lpx64 shows that as "Trigger". v1 guessed "behaviour << 4" with `2` = Trigger: wrong, `20` is Toggle.
+- **Byte 4** (ncc): `40` makes the pad use the Launchpad's own (global) channel, and then the channel bits are 0; lpx64 shows it as channel "Global" (`GLB` on the pad). `04` turns on the fixed velocity in byte 6. `08` marks a fader, `09` a bipolar one (bit 0: confirmed by ncc, and by *Bass Performer*'s fader with `09`).
+- **Program change** (ncc): the program number is in bytes 7 and 8, not 6. v1 put it in byte 6.
+- **Byte 2** is `00` in every sample and in everything ncc writes. lpx64 no longer offers it as a "colour when on" (see pairs `00`/`01`), but keeps any value it finds.
+- **Keystroke pads** (firmware 2.0, type `0C`, ncc): two bytes, a USB HID key code with Ctrl/Shift/Alt in byte 3. lpx64 shows them as "Type 12 (kept as is)" and keeps them unchanged.
+- **Samples:** byte 3 is `10` on every Note pad, except all OP-Z notes, which have `1E` (aftertouch, channel 15). On CC pads it is `00` (momentary, a sustain-like CC 67 with `7F 00`) or `20` (toggle: CC 7 with `40 40`, which is a trigger, and CCs 35–42 with `7F 7F`).
+- **Faders (samples + guess):** a fader takes a whole column (vertical) or a whole row (horizontal), so its slot number is its position. Settings pair `05` looks like the direction for the whole mode: `01` in *FADERS VERT* (8 vertical faders) and `00` in *Bass Performer*, whose faders 2 and 5 sit on two rows that are completely empty. The pads under a fader are Off in both files.
+  - Horizontal slot 0 is the top row (ncc numbers pads from the top left and puts horizontal fader i on pads 8i…8i+7), and `09` in byte 4 is bipolar (ncc).
+- **Layout record `21`:** `21 01 00` in most files. In the factory mode it lists rectangles in 11–88 numbering: `04 33 54` is pads 51 to 84, the top-left 4×4 block, and so on, twice. *Bass Performer* has `00 09 51 02`. These are probably groups for how Components draws the mode. lpx64 keeps them unchanged and writes `21 01 00` in new modes.
+- **Settings pairs:** `00=15 01=15 02=00 06=00 07=xx 08=00 05=xx 04=42` in every sample. From ncc:
+  - `00` and `01`: the **pressed colour** of the whole mode (ncc's `active-color`, the colour a pad shows while pressed or toggled on). lpx64 edits it as "Colour when pressed (whole mode)".
+  - `07`: octave transposition with the arrow buttons, `64` on, `00` off. The sample *Bass Performer* has `33`: meaning unknown.
+  - `04`: semitone transposition, `42` on, `40` off.
+  - `05`: fader direction, `01` vertical, `00` horizontal or no faders.
+  - `02`, `06`, `08`: always `00`.
+  lpx64 keeps all of them, and changes only `00`/`01` and `05`.
+
+## Eight Custom slots (firmware 2.0)
+
+Launchpad X firmware 2.0 (June 2022) has **eight** Custom modes instead of four: press Custom, then one of the eight Scene Launch buttons (User Guide 2.0, page 10; Novation's announcement). It also added keystroke pads. The Programmer's Reference still lists only layouts `04`–`07` (Custom 1–4); no public document gives the layout numbers of Custom 5–8.
+
+- lpx64 **guesses `08`–`0B`** for Custom 5–8 (the numbers after `07`; `0C` is free and `0D` is DAW faders).
+- Before every write it asks for the layout (`00` without data) and compares. When the Launchpad doesn't show the slot, lpx64 asks you to select it by hand (Custom, then Scene Launch button n). If the Launchpad then reports a number that isn't a documented layout, lpx64 **learns** it for that slot (`localStorage` `lpx64-layouts`, shown in the gear panel). If it reports another documented layout (for example still Custom 3), nothing is sent.
+- A Launchpad with firmware before 2.0 has only Custom 1–4: switch **Eight Custom slots** off in the gear panel, so Read all and Send all use 1–4. The editor always keeps eight modes; a `.zip` or a saved session with four gets Custom 5–8 as new plain modes.
+
+## Sending and reading slots
+
+| Action | Message | Answer |
+|---|---|---|
+| Select Custom n | `F0 00 20 29 02 0C 00 <layout> F7` (reference; 5–8 guessed, see above) | none; read back with `… 00 F7` |
+| Write | the file as Components saves it, with `7F`, while the Launchpad shows the slot (ncc, Components) | ncc reads one answer and says the change may not take effect without that; lpx64 waits 800 ms for any `… 20 00 …` message and shows its bytes |
+| Read (guess) | `F0 00 20 29 02 0C 20 00 40 40 <slot 00–07> F7`, or after selecting the slot `… 40 40 7F F7` | the mode with command `10` |
+
+- **Write:** lpx64 switches the Launchpad to the slot, checks the read-back (see above), then sends with `7F`. A missing answer is reported as "sent", not as an error. The gear panel's **Write with the slot number** puts `00`–`07` in that place instead (v1's way, which did not land): only for experiments.
+- **Read:** not documented anywhere (Components may read modes, but how is not known). lpx64 tries the slot number first, then `7F` after selecting the slot, and remembers which worked for the connection. When neither answers, Read is switched off for that connection.
+- **Undo send** uses a read-back when there is one, or else the mode lpx64 itself last sent to that slot.
+- **Trace:** the gear panel's **Copy SysEx trace** copies the first 14 bytes of every SysEx message to and from the Launchpad (`MidiCore.traceText()`), with the firmware, the ports, the last layout read-back, the learned layouts and the read form.
+
+## Commands (reference)
+
+All are `F0 00 20 29 02 0C <cmd> <data> F7`. Sending a command without data asks for its current value, and the answer comes back with the same command.
+
+| Cmd | Purpose | Data | In lpx64 |
+|---|---|---|---|
+| `00` | Layout | `00` Session, `01` Note, `04`–`07` Custom 1–4 (`08`–`0B` Custom 5–8: guess), `0D` DAW faders, `7F` Programmer | Follow mode; asked every 1.5 s to follow the Launchpad (stops after 3 unanswered asks); checked before every write |
+| `04` | Velocity curve | curve (0 Low, 1 Medium, 2 High, 3 Fixed), fixed velocity 1–127 | gear panel |
+| `08` | LED brightness | 0–127 | gear panel |
+| `09` | LED sleep | 0 sleep, 1 wake | Sleep / Wake, Auto sleep |
+| `0A` | LED feedback | internal 0/1, external 0/1 | gear panel |
+| `0B` | Aftertouch | type (0 Polyphonic, 1 Channel, 2 Off), threshold (0 Low, 1 Medium, 2 High) | gear panel |
+| `0D` | Fader velocity | 0/1 | gear panel |
+| `0E` | Programmer / Live | 0 Live, 1 Programmer | helper only, not in the interface |
+| `15` | Note mode: chromatic or scale | 0 chromatic, 1 scale | Note mode panel (Layout); read on connect |
+| `16` | Note mode settings | see below | Note mode panel; read on connect, and again while Note mode is shown on both |
+
+**Note mode (`16`), reference:** `16 <mode> <octave> <transposition> <channel> <width> <scale type> <scale>`.
+
+- `<mode>` 0 sets the chromatic layout's settings, 1 the scale layout's. They are kept apart; most values are shared, the width is not.
+- Octave and transposition are signed 7-bit numbers (`40h` and up are negative). Octave 0 is "C2"; the reference's example has octave `7F` (−1) as "C1". lpx64 takes C2 as note 48 (60 = C3), so the bottom-left pad plays 48 + 12 × octave + transposition: **to check**.
+- Transposition runs from −12 to +12 and is also the root of the scale: Left / Right on the Launchpad.
+- Width is the number of pads in a row that don't repeat the row below: 2–5 fingers. **Sequential isn't documented:** lpx64 guesses 8, and shows any other value it reads as "Other".
+- Scale type 0 is followed by one byte, a preset 0–15. Scale type 1 is followed by 11 bytes: 1 for each note above the root that is in the scale.
+- With only octave and transposition (`16 <mode> <oct> <trans>`), the rest stays: lpx64's Up / Down / Left / Right in Note mode send this.
+- Reading: `16` without data answers for the layout in use, `16 <mode>` for that one.
+- **Preset order (to check):** lpx64 follows the Scale Select pads in the User Guide 2.0 (page 20): Natural minor, Major, Dorian, Phrygian, Mixolydian, Melodic minor (ascending), Harmonic minor, Bebop Dorian, Blues, Minor pentatonic, Hungarian minor, Ukrainian Dorian, Marva, Todi, Whole tone, Hirajoshi. The guide says the default is C minor, which fits Natural minor as preset 0. But the Programmer's Reference example calls preset 0 "Major scale". Reading the Launchpad after picking a scale on it settles this.
+
+**Arrow buttons (CC 91–94, guess):** in Programmer mode, the top row sends CC 91 (Up), 92 (Down), 93 (Left) and 94 (Right). Whether a Custom mode or Note mode sends them on the MIDI port is not known.
+- Note mode: when lpx64 gets one, it reads `16` again. It also reads `16` in every 1.5 s poll while both the editor and the Launchpad show Note mode, so it keeps up either way.
+- A Custom mode: lpx64 shifts the notes it *shows* when that mode's arrows are on (pairs `07`/`04`). This is only on screen; the mode itself isn't changed. A CC pad of the mode that uses the same CC wins.
+
+**Device Inquiry:** `F0 7E 7F 06 01 F7` is answered with `F0 7E <id> 06 02 00 20 29 13 01 00 00 <4 version digits> F7`. `13 01` means a Launchpad X; `13 11` means its bootloader.
+
+**Palette:** the 128 colours on screen are a common approximation of the LED palette, with dim colours lifted a little so they stay visible.
+
+## To confirm on the hardware
+
+In order of importance. Until a point is checked, read "guess" as "may not work". After each test, **Copy SysEx trace** in the gear panel and keep it with a note of what you did.
+
+1. **Send mode to LPX (v2 write):** confirmed by the owner on 2026-12-18: the mode lands in the chosen slot. Still worth noting: which bytes the Launchpad answers with (the message says "the Launchpad X answered …").
+2. **Custom 5–8:** press Custom, then Scene Launch button 5 on the Launchpad, and look at "Layout last reported" in the gear panel (or Follow mode switching to Custom 5). Is it `08h`? Then send a mode to Custom 5–8.
+3. **Ports:** the names Chrome shows (gear panel), on Linux, the Chromebook and Windows. Does lpx64 pick the MIDI port by itself?
+4. **Device Inquiry and settings:** does the bar say "Launchpad X (firmware …)"? Which digits does firmware 2.0 report? Does the gear panel say "Read from the Launchpad"?
+5. **Read slot:** does it answer (by slot number, or with `7F`)? If not, Read stays off, which is fine.
+6. **Behaviour:** a Note pad and a CC pad set to Toggle, a CC pad set to Trigger: do they behave so? (The bytes now follow ncc.)
+7. **Pressed colour** (pairs `00`/`01`): does every pad of the mode show it while pressed?
+8. **Fixed velocity** (byte 6 with `04` in byte 4) and the **Global** channel (`40` in byte 4).
+9. **Program change** (bytes 7 and 8).
+10. **Sleep / Wake (`09`):** 0 = sleep, 1 = wake, and does a pad press wake it by itself?
+11. **Note mode (`15`/`16`):**
+    - Does the panel show what the Launchpad shows?
+    - On the Launchpad, pick Major in Scale Select and click **Read from the Launchpad**. Does lpx64 say Major? If it says Natural minor, the preset order is the Reference's (Major first) and SCALES has to be reordered.
+    - Is the bottom-left note right?
+    - What number does Sequential give?
+12. **Arrow buttons:** in Note mode and in a Custom mode (with **Up / Down shift octaves** on), press Up on the Launchpad. Does the screen follow? Does the SysEx trace show anything, or does the editor get CC 91?
+
+Exports from Components that would confirm 6–9 at once:
+
+- one pad as Note on channel 5, Toggle, fixed velocity 100;
+- one pad as CC, Trigger;
+- one pad as Program change 15;
+- one pad on the global channel;
+- a mode with another pressed colour.
+
+Put them in `div/sample-syx/` (outside the repository).

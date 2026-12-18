@@ -1,0 +1,55 @@
+<h1><img alt="lpx64" src="brand/word-mark.svg" height="48"></h1>
+
+**Launchpad X Mode Editor**
+
+**lpx64** edits the eight Custom Modes of a Novation Launchpad X (four on firmware before 2.0) in the browser: pads, faders, colours and channels. It also reads and changes the Launchpad's own settings, and shows what each pad and fader drives in an Akai MPC project. It is a single page with nothing to install, and nothing is uploaded.
+
+## Highlights
+
+- **All 64 pads on screen**, in the Launchpad's own colours (the 128-colour Novation palette), with note names (`C3`) or `CC07·CH05`.
+- **Edit several pads at once:** click, Shift-click or drag a rectangle (or Shift+arrow keys); change message, channel, behaviour or colour for all of them, or number them in one go with **Fill sequential**.
+- **Undo and redo** every edit (Ctrl+Z, Ctrl+Shift+Z), copy and paste a pad (Ctrl+C, Ctrl+V), Delete sets it to Off.
+- **Compact side panel:** short number fields and a channel chip (`CH 01`, or `GLB`): click it for 1–16, or turn the mouse wheel over it.
+- **Rename a mode in place:** double-click or hold its name, above the pads or in the list.
+- **Recolour all at once:** tick **All with this colour** under *Used in this mode*, then pick a colour. Every pad with the old colour changes, for example all the root notes or a whole drum bank.
+- **Transpose:** Up / Down / Left / Right above the pads move every note pad of the mode by an octave or a semitone, and the Launchpad follows. This works only where the mode's own arrow buttons are on; drum racks keep them off.
+- **Faders:** make a column or row into a vertical or horizontal fader, unipolar or bipolar.
+- **Starter layouts:**
+  - drum rack (four 4×4 banks);
+  - chromatic keys;
+  - a scale grid in fourths, with the root and scale you choose;
+  - 8 vertical or 8 horizontal faders;
+  - drum banks with four faders.
+- **Note mode:** the Launchpad's own keyboard (chromatic or scale, root, octave, scale, overlap, channel) is read from it and changed on it.
+- **Sound preview:** click a pad to hear its note in the browser, as a soft pluck with reverb.
+- **Pad numbers:** the pads are numbered 1 (bottom left) to 64 (top right), the top row of round buttons H1–H8, the right column V1–V8.
+- **Three places to keep your modes, each with its own buttons:**
+  - **Save set**, **Save as…**, **Save mode** and **Library…** keep named sets and single modes in this browser.
+  - **Open / Import** and **Export mode / Export set** read and write `.syx` and `.zip` files on any drive. Components opens these `.syx` files too, and unknown bytes are kept, so a file comes back byte for byte.
+  - **Send mode to LPX** and **Send set to LPX** write to the Launchpad itself; **Undo send** takes that back.
+- **Launchpad X settings:** LED brightness, LED feedback, velocity curve, aftertouch and fader velocity, read when it connects.
+- **Sleep / Wake** and Auto sleep (anything you do in the editor wakes the lights), and **Follow mode**: the Launchpad shows the mode you click.
+- **MPC projects (`.xpj`) and MIDI Learn maps (`.xmm`):** see what a CC drives, and send the project's values so the Launchpad's faders start in the right place. Built-in maps for the OP-Z (channels 1–8) and the Minilogue XD (channel 9).
+
+## Getting started
+
+1. Download `lpx64.html` and open it in Chrome (or another Chromium browser). That's all. It also works from Google Drive on a Chromebook.
+2. Click **Connect** and allow MIDI with SysEx.
+3. Click a Custom mode on the left, edit its pads, then click **Send mode to LPX**.
+4. Click **Save set** to keep the set in the browser, or **Export set (.zip)** for a file.
+
+Or use the web app at **https://benvantende.github.io/lpx64/** (or `./serve.sh` on http://localhost:8309), and install it from Chrome's address bar: it works offline and offers **Update now** when there is a new version.
+
+## Good to know
+
+Novation has not published the Custom Mode format. lpx64 decodes it from files saved by Components and from the open-source [ncc](https://github.com/taylordotfish/ncc); see [docs/protocol-notes.md](docs/protocol-notes.md) for what is confirmed and what is still a guess. lpx64 sends a mode the way Components does: it switches the Launchpad to that Custom mode first, then sends. Keep a copy of your modes (**Save set**, or **Export set**) before writing to the Launchpad. When something doesn't work, **Copy SysEx trace** in the settings (gear) copies what went to and from the Launchpad.
+
+## For developers
+
+- Edit `src/editor.html`, never `lpx64.html` (it is built): `node tools/build.mjs`.
+- Web app: `node tools/build-site.mjs` builds `site/` (page, manifest, icons, service worker).
+- Tests: `node --test` (Node 18+, no packages).
+
+## Licence
+
+**MIT**: see [LICENSE](LICENSE). Icons: [Lucide](https://lucide.dev) (ISC).

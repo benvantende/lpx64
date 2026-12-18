@@ -1,0 +1,11 @@
+# this folder (app/) is the repository; local and editor files stay out
+.directory
+.DS_Store
+__pycache__/
+*.kate-swp
+*.swp
+*~
+
+# built web app (tools/build-site.mjs) and personal builds
+site/
+my-*.html

@@ -1,0 +1,49 @@
+name: Web app
+
+# Publishes the web app on GitHub Pages (https://benvantende.github.io/lpx64/)
+# after every change to the editor on main. One-time setup: Settings > Pages >
+# Source: GitHub Actions (the repository must be public on GitHub Free).
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "tools/build*.mjs", "icons/**", "brand/logo-mark.svg", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push waits instead of cancelling the one in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Amsterdam   # the version stamp in the owner's time
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: node --test
+      - name: Build the web app
+        run: node tools/build-site.mjs site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

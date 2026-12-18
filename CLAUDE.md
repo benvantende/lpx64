@@ -1,0 +1,53 @@
+# Notes for Claude
+
+Context for working on this repository. The user-facing text is in `README.md`. What is known about the Launchpad X protocol, and how sure each point is, is in `docs/protocol-notes.md`: read it before changing behaviour.
+
+## What this is
+
+A single-file, dependency-free browser editor (`lpx64.html`) for the eight Custom Modes (firmware 2.0; four before) and the hardware settings of a Novation Launchpad X, used with an Akai MPC. It is modelled closely on the owner's xl3mode (Launch Control XL 3 editor): the same layout, house style, file handling, MPC lookups and shared MIDI core. The owner runs it in Chrome on a Chromebook (default window about 1200 px wide) and on a Linux PC.
+
+## Working on the code
+
+- Edit `src/editor.html`. Never edit `lpx64.html` by hand: it is built by `node tools/build.mjs`. Every build stamps `version YYYY-MM-DD HH:MM` into the info icon's tooltip and fills `<meta name="app-version">`.
+- Web app: `node tools/build-site.mjs` builds `site/` (index.html, manifest.webmanifest, icons, brand/logo-mark.svg, `sw.js` named after the build, `.nojekyll`). `./serve.sh` builds it and serves it on http://localhost:8309. `site/` is not committed: GitHub Pages builds it with `.github/workflows/pages.yml` on every push to main (https://benvantende.github.io/lpx64/).
+- Tests: `node --test` (Node 18+, no packages). `tests/load.mjs` loads the parts below out of `src/editor.html`.
+- The code between `/*CORE-START*/` and `/*CORE-END*/` (codec, starters, MPC/OP-Z/Minilogue lookups, Launchpad SysEx helpers) and between `/*MIDI-START*/` and `/*MIDI-END*/` (port choice, slot and settings traffic) must stay free of the page (`document`, `window`). `/*FILES-START*/…/*FILES-END*/` uses only `window`, `document`, `say` and `idb`.
+- `<script id="icons">` (Lucide) and `<script id="midi-core">` are copied in by `sync-icons.sh` and `sync-midi.sh` in the owner's Claude folder: never edit them here. A new icon goes into the master first.
+- The owner's personal build, with his own Components files built in as the example set: `div/build-my-lpx64.sh` in the project folder (outside this repo), which makes `div/my-lpx64.html`. The sync scripts run it after a sync. His Custom modes never go into this repository.
+- No frameworks, no npm packages, no external scripts. The only external resource is the Google Fonts stylesheet, with system fonts as fallback.
+- Check the layout at 1200 px wide (about 1185 px of page): no sideways scrolling, and the mode toolbar on one line.
+
+## Testing without the Launchpad
+
+There is no hardware here. `tests/midi.test.mjs` has a virtual Launchpad X: it answers the Device Inquiry, layout (`00`), settings (`04 08 0A 0B 0D 0E`), Note mode (`15`, `16`), and writes and reads of custom modes with `7F` into the Custom mode it shows (slot numbers in the message are ignored, as on the hardware); `slots: 4` makes it an older one without Custom 5–8. In headless Chrome, replace `navigator.requestMIDIAccess` before clicking Connect with a fake that does the same, with ports named like "Launchpad X LPX MIDI In/Out" and "… DAW …". Real behaviour can differ: say so, and ask the owner to check it on the hardware (the list is at the end of `docs/protocol-notes.md`).
+
+## Conventions the owner has asked for
+
+- Brand: logo mark + word mark **lpx64** ("64" in the brand colour `#e0843a`, Montserrat), then "Launchpad X Mode Editor" as tagline, top left. Tooltip edge colour `--tip: #ffbf35`.
+- Say "mode", not "page". A set always has exactly eight Custom modes (`NSLOTS`), plus Note mode (the Launchpad's own, edited live with `15`/`16`); "Eight Custom slots" off makes Read all / Send set to LPX use 1–4. There is "Clear mode", no "Remove".
+- Every edit of a mode calls `snap(p)` first (undo / redo, `makeHistory`), once per user action. A mouse-wheel burst is one step (`snapWheel`).
+- Three kinds of saving, with their own words:
+  - **Save** = the browser's library (IndexedDB "lpx64" version 2, stores `sets` and `modes`, through `makeLibrary(store)`, which is page-free and tested with a Map).
+  - **Export / Open / Import** = files.
+  - **Send … to LPX** = the hardware. Never "Save" for the hardware: the owner found two kinds of Save confusing.
+  - `p.dirty` means "not saved yet" (by Save set or by an export). `p.orig` is what Revert mode goes back to: the version last opened or saved in the library.
+- The mode name is plain text (`.mname`, 16ch wide). It is renamed in place with `inlineEdit` (double-click, hold for `HOLD_MS`, or Enter / F2), and the field has the same size, so nothing moves.
+- The arrows above the pads follow the mode's own arrow settings (`navAllowed`, pairs 07/04); drum racks have them off. When the Launchpad shows the mode, a transposition is sent to it (`queueFollowSend`). There is no chord preview (removed at the owner's request).
+- Anything done in the page counts as activity (`activity()`): Auto sleep waits again, and sleeping lights wake.
+- Captions read `CC07·CH05` (no spaces, two digits); notes read `C3` (60 = C3, as in Components and Ableton). Pads are numbered 1–64: 1 bottom left, left to right and up, 64 top right (`padNo`, the owner's choice, not Novation's 11–88). The round buttons: H1–H8 on top, V1–V8 on the right (top to bottom).
+- Anything that replaces the whole set asks first, with Cancel as the default.
+- Icon-only buttons get a `title` and an `aria-label`. Titles show in the page's own tooltip card, never the browser's. No emoji or Unicode symbols as icons.
+- Messages go to `#status` with the calm gold glow (errors soft red).
+- Every change also updates `README.md` where it describes it, `CHANGELOG.md`, and `docs/protocol-notes.md` when it touches the protocol.
+
+## Known facts and open points
+
+- Custom mode files: one SysEx message. 72 records (64 pads from the top left, 8 fader slots). The codec keeps every byte it doesn't edit; the owner's Components files round-trip byte for byte (`tests/core.test.mjs` checks them when `../div/sample-syx` exists).
+- v1's write (slot number in the message) did not land on the hardware. v2 writes with `7F` after selecting the slot, as Components and ncc do. Record bytes and settings pairs now follow ncc (github.com/taylordotfish/ncc).
+- Send mode (the v2 write with `7F`) is confirmed on the hardware by the owner (2026-12-18).
+- Note mode `15`/`16` is from the Programmer's Reference.
+  - The preset order follows the User Guide's picture (Natural minor first), but the Reference's example calls preset 0 Major: to check.
+  - Octave 0 = note 48 and Sequential = width 8 are guesses.
+  - Arrow CCs 91–94 from the Launchpad outside Programmer mode are not confirmed. The owner reports that the editor and the Launchpad didn't follow each other's arrows (2026-12-18): Note mode now sends the full `16` message, and a Custom mode is sent after a transposition; to check again.
+- Not confirmed on hardware: the layout numbers of Custom 5–8 (`08`–`0B` guessed, learned from the read-back), reading slots, the pressed colour (pairs `00`/`01`), fixed velocity and the global channel, Sleep (`09`), and the port names on each system. See the protocol notes.
+- Never commit or push without the owner's yes.
