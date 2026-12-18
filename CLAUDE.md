@@ -34,7 +34,7 @@ There is no hardware here. `tests/midi.test.mjs` has a virtual Launchpad X: it a
 - The mode name is plain text (`.mname`, 16ch wide). It is renamed in place with `inlineEdit` (double-click, hold for `HOLD_MS`, or Enter / F2), and the field has the same size, so nothing moves.
 - The arrows above the pads follow the mode's own arrow settings (`navAllowed`, pairs 07/04); drum racks have them off. When the Launchpad shows the mode, a transposition is sent to it (`queueFollowSend`). There is no chord preview (removed at the owner's request).
 - Anything done in the page counts as activity (`activity()`): Auto sleep waits again, and sleeping lights wake.
-- Captions read `CC07·CH05` (no spaces, two digits); notes read `C3` (60 = C3, as in Components and Ableton). Pads are numbered 1–64: 1 bottom left, left to right and up, 64 top right (`padNo`, the owner's choice, not Novation's 11–88). The round buttons: H1–H8 on top, V1–V8 on the right (top to bottom).
+- Captions read `CC07·CH05` (no spaces, two digits); notes read `C4` for note 60 (60 = C4, as on the MPC, the owner's choice; Components and Ableton say C3). Pads are numbered 1–64: 1 bottom left, left to right and up, 64 top right (`padNo`, the owner's choice, not Novation's 11–88). The round buttons: H1–H8 on top, V1–V8 on the right (top to bottom).
 - Anything that replaces the whole set asks first, with Cancel as the default.
 - Icon-only buttons get a `title` and an `aria-label`. Titles show in the page's own tooltip card, never the browser's. No emoji or Unicode symbols as icons.
 - Messages go to `#status` with the calm gold glow (errors soft red).
@@ -50,4 +50,5 @@ There is no hardware here. `tests/midi.test.mjs` has a virtual Launchpad X: it a
   - Octave 0 = note 48 and Sequential = width 8 are guesses.
   - Arrow CCs 91–94 from the Launchpad outside Programmer mode are not confirmed. The owner reports that the editor and the Launchpad didn't follow each other's arrows (2026-12-18): Note mode now sends the full `16` message, and a Custom mode is sent after a transposition; to check again.
 - Not confirmed on hardware: the layout numbers of Custom 5–8 (`08`–`0B` guessed, learned from the read-back), reading slots, the pressed colour (pairs `00`/`01`), fixed velocity and the global channel, Sleep (`09`), and the port names on each system. See the protocol notes.
+- Read-backs from the Launchpad come with broken settings pairs (`21 00`, pressed colour 0, arrows off): `repairSettings` gives them Novation's settings on every way in (`repaired()` in `mk`, `tryRead`, session, library). The top row is drawn as on the hardware: arrows edge-lit blue / violet, the current mode teal.
 - Never commit or push without the owner's yes.

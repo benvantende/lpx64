@@ -22,7 +22,7 @@ Note mode:
   - lpx64 reads it when the Launchpad connects and sends every change at once.
   - While Note mode is shown in both places, lpx64 keeps up with the Launchpad.
 - The grid shows the real layout, with the root in purple and the scale in blue.
-- **Sound preview** (the note button above the pads): clicking a pad plays its note in the browser (Web Audio). It is off by default. The sound is a warm analog-style pluck:
+- **Sound preview** (the note button above the pads): clicking a pad, or playing one on the Launchpad (held as long as the pad), plays its note in the browser (Web Audio). It is off by default. The sound is a warm analog-style pluck:
   - two detuned saws and a sub, through a filter that opens and closes;
   - a soft reverb.
 
@@ -34,6 +34,7 @@ Editing:
   - They work only where the Launchpad's own arrows do: the mode's arrow settings decide. Drum racks (the drum and hybrid starters) have them off.
   - When the Launchpad's own arrows shift a Custom mode (CC 91–94, if it sends them), the notes on screen follow.
   - New checkboxes per mode turn the Launchpad's arrow buttons on or off (settings pairs `07` and `04`).
+- The round button of the Custom mode shown (V1–V8 on the right) lights up as on the Launchpad: a teal edge with a soft glow outside.
 - **Rename in place:** the mode name above the pads is plain text, 16 characters wide. Double-click it, hold it, or press Enter on it to rename, and nothing moves. Mode names in the list rename the same way.
 - **Channel chip** (`CH 01`, `GLB`): click it to choose 1–16 or Global, or turn the mouse wheel over it. It replaces both the channel list in the side panel and Move to channel. A burst of turning is one undo step.
 - **Compact number fields:**
@@ -44,6 +45,10 @@ Editing:
   - 8 horizontal faders.
   - Drum banks on the left with 4 faders on the right.
 - **All with this colour:** next to *Used in this mode*. When it's on, a new colour goes to every pad and fader that has the selected one's colour, as one undo step.
+- **Note names as on the MPC:** note 60 is now C4 (was C3, as in Components and Ableton), so every name reads one octave higher; the notes themselves don't change.
+- **Repaired read-backs.** Modes read back from the Launchpad came with their settings zeroed or garbled (pressed colour off, arrow buttons off, odd values; layout record `21 00`). Sent back, the pads no longer lit when played (nor the other pads with the same note), and the arrows did nothing. Such modes, and any mode whose pressed colour is off, now get Novation's own settings as they come in (from a file, the library, the saved session or a read), with a message saying so; send them again.
+- **Top row like the Launchpad:** H1–H4 show triangles; Up / Down are edge-lit blue and Left / Right violet when the mode allows them, the mode shown (Note or Custom) teal, Session and the other mode button a soft white edge.
+- **Load MPC project** and its two buttons (latest project, projects folder) are removed from the top bar. Drop an `.xpj` or `.xmm` file on the page instead; the OP-Z and Minilogue XD maps stay.
 - Anything done in the editor counts as activity. Auto sleep waits again, and sleeping lights come back on quietly.
 
 ## v2: protocol fixes and editing (December 2026)

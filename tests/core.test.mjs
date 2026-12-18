@@ -382,7 +382,7 @@ test('note mode: messages as in the Programmer’s Reference example', () => {
 });
 
 test('note mode: the grid, chromatic and scale, rows by width, sequential', () => {
-  const c = { ...X.defaultNoteCfg(), oct: -1, trans: 0, width: 5, preset: 1 };   // C major, bottom left C1 (36)
+  const c = { ...X.defaultNoteCfg(), oct: -1, trans: 0, width: 5, preset: 1 };   // C major, bottom left C2 (36)
   let g = X.noteGrid(c);
   assert.deepEqual([g[56].n, g[57].n, g[48].n, g[7].n], [36, 37, 41, 78]);
   assert.deepEqual([g[56].root, g[57].in, g[58].in], [true, false, true]);
@@ -419,4 +419,24 @@ test('library: sets and modes saved, listed, read back byte for byte and deleted
   await assert.rejects(lib.getSet('Bad'), /SysEx/, 'a damaged record is refused');
   assert.throws(() => X.checkRecord({ v: 1, kind: 'mode', name: 'x', data: modes[0] }, 'set'));
   assert.equal(X.libName('a\n  b'), 'a b');
+});
+
+test('a mode read back from the Launchpad gets working settings', () => {
+  // Shaped like the owner's read-backs (2026-12-18): "21 00", pressed colour 0, arrows off, odd 02 / 06 / 08.
+  const m = X.blankMode(1);
+  const set = (k, v) => { const t = m.toks.find(t => t.t === 'x' && t.b[0] === k); t.b[1] = v; };
+  m.toks.find(t => t.t === 'x' && t.b[0] === 0x21).b = Uint8Array.from([0x21, 0x00]);
+  set(0x00, 0); set(0x01, 0); set(0x02, 0x15); set(0x06, 1); set(0x07, 0x44); set(0x08, 3); set(0x04, 0x40);
+  const pads = JSON.stringify(m.toks.filter(t => t.t === 'ctl').map(t => [...t.p]));
+  assert.ok(X.isReadBack(m));
+  assert.equal(X.repairSettings(m), true);
+  const back = X.parseSyx(X.emitSyx(m));
+  assert.ok(!X.isReadBack(back));
+  assert.deepEqual(back.toks.filter(t => t.t === 'x').map(t => X.hex(t.b)),
+    ['21 01 00', '00 15', '01 15', '02 00', '06 00', '07 64', '08 00', '05 00', '04 42']);
+  assert.equal(JSON.stringify(back.toks.filter(t => t.t === 'ctl').map(t => [...t.p])), pads, 'pads untouched');
+  assert.equal(X.repairSettings(X.blankMode(2)), false, 'lpx64 and Novation files are left alone');
+  const dark = X.blankMode(3); X.setActiveColour(dark, 0);
+  assert.equal(X.repairSettings(dark), true, 'pressed colour off is repaired too');
+  assert.equal(X.activeColour(dark), 0x15);
 });

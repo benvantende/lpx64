@@ -6,7 +6,7 @@
 
 ## Highlights
 
-- **All 64 pads on screen**, in the Launchpad's own colours (the 128-colour Novation palette), with note names (`C3`) or `CC07·CH05`.
+- **All 64 pads on screen**, in the Launchpad's own colours (the 128-colour Novation palette), with note names (`C4` = note 60, as on the MPC) or `CC07·CH05`.
 - **Edit several pads at once:** click, Shift-click or drag a rectangle (or Shift+arrow keys); change message, channel, behaviour or colour for all of them, or number them in one go with **Fill sequential**.
 - **Undo and redo** every edit (Ctrl+Z, Ctrl+Shift+Z), copy and paste a pad (Ctrl+C, Ctrl+V), Delete sets it to Off.
 - **Compact side panel:** short number fields and a channel chip (`CH 01`, or `GLB`): click it for 1–16, or turn the mouse wheel over it.
@@ -21,7 +21,7 @@
   - 8 vertical or 8 horizontal faders;
   - drum banks with four faders.
 - **Note mode:** the Launchpad's own keyboard (chromatic or scale, root, octave, scale, overlap, channel) is read from it and changed on it.
-- **Sound preview:** click a pad to hear its note in the browser, as a soft pluck with reverb.
+- **Sound preview:** click a pad, or play the Launchpad, to hear its notes in the browser, as a soft pluck with reverb.
 - **Pad numbers** (in the hover text and the side panel): the pads are numbered 1 (bottom left) to 64 (top right), the top row of round buttons H1–H8, the right column V1–V8.
 - **Three places to keep your modes, each with its own buttons:**
   - **Save set**, **Save as…**, **Save mode** and **Library…** keep named sets and single modes in this browser.
@@ -29,7 +29,7 @@
   - **Send mode to LPX** and **Send set to LPX** write to the Launchpad itself; **Undo send** takes that back.
 - **Launchpad X settings:** LED brightness, LED feedback, velocity curve, aftertouch and fader velocity, read when it connects.
 - **Sleep / Wake** and Auto sleep (anything you do in the editor wakes the lights), and **Follow mode**: the Launchpad shows the mode you click.
-- **MPC projects (`.xpj`) and MIDI Learn maps (`.xmm`):** see what a CC drives, and send the project's values so the Launchpad's faders start in the right place. Built-in maps for the OP-Z (channels 1–8) and the Minilogue XD (channel 9).
+- **MPC projects (`.xpj`) and MIDI Learn maps (`.xmm`):** drop one on the page to see what a CC drives, and send the project's values so the Launchpad's faders start in the right place. Built-in maps for the OP-Z (channels 1–8) and the Minilogue XD (channel 9).
 
 ## Getting started
 
