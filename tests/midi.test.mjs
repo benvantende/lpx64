@@ -47,7 +47,7 @@ function fakeLaunchpad({ answerReads = true, ackWrites = true, answerSettings = 
     if (port !== 'o2') return;
     const reply = (b) => setTimeout(() => mock.inject('i2', b), 2);
     if ((d[0] & 0xf0) === 0xb0) { state.cc.push([...d]); return; }
-    if (d.length === 6 && d[1] === 0x7e && d[3] === 0x06 && d[4] === 0x01) return reply([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x13, 0x01, 0x00, 0x00, 0x00, 0x05, 0x07, 0x01, 0xf7]);
+    if (d.length === 6 && d[1] === 0x7e && d[3] === 0x06 && d[4] === 0x01) return reply([0xf0, 0x7e, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x03, 0x01, 0x00, 0x00, 0x00, 0x05, 0x07, 0x01, 0xf7]);
     if (!X.isLpx(d)) return;
     const cmd = d[6], args = [...d.slice(7, -1)];
     if (cmd === 0x00) { if (args.length) { if (args[0] < 4 || args[0] < 4 + slots || args[0] > 0x0b) state.layout = args[0]; } else reply(X.sx(0x00, state.layout)); return; }
@@ -205,4 +205,53 @@ test('note mode: no answer gives nulls, not an error', async () => {
   const midi = new X.MidiCore({ transport: mock }); await midi.connect();
   const inp = X.pickPort(midi.inputs), out = X.pickPort(midi.outputs); midi.listen(inp);
   assert.deepEqual(await X.readNoteMode(midi, inp, out), { scale: null, cfg: null });
+});
+
+/* ---- staying connected ---- */
+
+test('poll: backs off after missed answers and recovers by itself', async () => {
+  const g = X.makePollGate({ normal: 1500, slow: 5000, maxMiss: 3 });
+  let t = 0;
+  for (let i = 0; i < 3; i++) { assert.ok(g.due(t)); g.asked(t); g.miss(); t += 1500; }
+  assert.ok(g.slowed, 'three misses in a row: slowed down, not stopped');
+  assert.equal(g.due(t), false, '1.5 s after the last ask: not yet');
+  assert.equal(g.due(t - 1500 + 5000), true, '5 s after the last ask: asks again');
+  g.asked(t + 3500); g.miss();
+  assert.equal(g.due(t + 4000), false);
+  g.hit();                                                   // an answer, or any MIDI from the Launchpad
+  assert.equal(g.slowed, false); assert.equal(g.due(t + 4000), true, 'back to every 1.5 s');
+  for (let i = 0; i < 5; i++) g.miss();
+  g.wake();                                                  // a click in lpx64, a send, the tab shown again
+  assert.equal(g.misses, 0); assert.equal(g.due(0), true);
+
+  // against the virtual Launchpad: it stops answering, then answers again; the gate follows
+  const { lp, mock, midi, inp, out } = await connected();
+  const gate = X.makePollGate({ maxMiss: 3, slow: 50 });
+  const silent = (on) => { lp.silent = on; };
+  const ask = async () => { gate.asked(Date.now()); try { await X.askLayoutNow(midi, inp, out, 60); gate.hit(); return true; } catch (e) { gate.miss(); return false; } };
+  // make the Launchpad deaf by dropping its out port for a while
+  const realSend = out.send.bind(out);
+  out.send = (d) => { if (!lp.silent) realSend(d); };
+  silent(true); for (let i = 0; i < 3; i++) assert.equal(await ask(), false);
+  assert.ok(gate.slowed);
+  silent(false); await sleep(60);
+  assert.ok(gate.due(Date.now()), 'the slow ask comes round');
+  assert.equal(await ask(), true); assert.equal(gate.slowed, false, 'recovered without a reconnect');
+});
+
+test('rescan: a soft reconnect drops waiting asks and listeners, and works again', async () => {
+  const { midi, inp, out } = await connected();
+  assert.equal(midi.listeners.size, 1);
+  const before = midi.access;
+  // an ask that will never be answered (a command the virtual Launchpad ignores)
+  const stuck = midi.ask(out, X.sx(0x77), () => null, { timeout: 60000 });
+  await sleep(5);
+  assert.equal(midi.waiters.size, 1);
+  const access = await X.softReconnect(midi);
+  await assert.rejects(stuck, /Disconnected/, 'the stuck ask ends at once');
+  assert.equal(midi.waiters.size, 0); assert.equal(midi.listeners.size, 0, 'old listeners are gone');
+  assert.ok(access && access !== before, 'MIDI access asked for again');
+  const inp2 = X.pickPort(midi.inputs), out2 = X.pickPort(midi.outputs); midi.listen(inp2);
+  assert.equal(inp2.id, inp.id);
+  assert.ok(await X.identify(midi, inp2, out2), 'the Launchpad answers again after the rescan');
 });

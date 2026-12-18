@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased: v2.2, widgets (December 2026)
+
+- **Widgets and Edit tabs** in the side panel, as in Novation Components. Widgets: Vertical / Horizontal Unipolar / Bipolar Fader, Chromatic Keyboard (8×2, white keys below, black keys above), Scale Keyboard (8×2, 16 notes of the scale, roots in their own colour), Drum Grid (4×4, 16 notes from the bottom left), MIDI Note, CC Button (first free CC from 20) and Program Change. The × in the Edit header goes back to Widgets; clicking a pad opens Edit.
+- **Placing:** click a widget and then a pad (its top-left corner; the block is kept on the grid), or drag it onto the grid. A dashed outline shows the footprint while you aim; red when a fader would run the other way than the mode's faders (a Launchpad X mode has one fader direction), and placing is then refused with a message. Esc or a second click on the widget cancels. A placement is one Ctrl+Z step; a fader under a new block is removed. The starters stay as full-grid presets.
+- **Block controls:** with a placed keyboard, scale keyboard or drum grid selected, the Edit tab re-lays the whole block: start note (note + octave), or root, scale and octave, and its pad, root and black-key colours. Channel, behaviour and aftertouch apply to all its pads. lpx64 remembers the blocks until the page is closed (a .syx file has no blocks, only pads).
+- **Note + octave** instead of a number for note pads (60 = C4), the MIDI number shown beside them; with several pads, changing the note keeps each pad's octave and the other way round.
+- **On colour** (the pressed colour of the whole mode) moved from the side panel to a swatch button below the grid, with its own picker.
+- **Quick colours:** colour pickers open with 30 swatches (Off, white, each colour family bright and light), with **All 128 colours** one click away; "Used in this mode" and **Apply to all pads with this colour** stay.
+- **On colour and arrow buttons go to the Launchpad by themselves** when it shows the mode being edited (as transpositions do); otherwise Send mode to LPX.
+- **Launchpad arrow buttons** (Up / Down: octaves, Left / Right: semitones) are whole-mode settings and moved below the grid, next to the On colour, so they stay when a pad is removed.
+- **Remove** at the bottom of the Edit tab sets the selection to Off (as Delete / Backspace).
+- **Note mode with the real Launchpad X (from the owner's trace):**
+  - The Device Inquiry answer `03 01` is recognised, so the bar shows the firmware again (lpx64 expected `13 01`).
+  - The Launchpad answers `16h` in 25 bytes, with its scale as eleven bytes (type 1) even for a preset. lpx64 now matches those eleven bytes to the 16 presets, so the Scale list shows *Major*, *Natural minor*, *Blues* … instead of jumping back to "Custom scale", and after such an answer it sends a chosen scale back in that same form.
+  - Octave and transposition are 7-bit signed numbers both ways (`7E` = −2, −1 = `7F`); every byte sent is checked to be 0–127, and the octave list also shows octaves outside −4 to +5 when the Launchpad reports them.
+  - Up / Down / Left / Right pressed on the Launchpad in Note mode send no CC; lpx64 keeps reading `15h`/`16h` every 1.5 s while both show Note mode, and now waits 2.5 s after a change made in lpx64 (and drops an answer that was underway) so it doesn't undo it.
+  - **Octave offset fixed:** Note mode's octave 0 starts on note 36, not 48. The Launchpad sent every pad 12 semitones lower than lpx64 showed, so a played pad lit the pad an octave down on screen; now the pad you press lights on screen.
+  - **Note names setting** in the gear panel: *Note names: 60 = C3* (as Novation and Ableton) or off: 60 = C4 (as on the MPC, the default). Only the names change, never the notes.
+  - **Copy MIDI trace** keeps up to 32 bytes of each message (was 14), and adds the Note mode settings.
+- **Warning when the Launchpad won't light pressed pads:** if it reports its Internal LED feedback off, its pads don't light when pressed (whatever the On colour). lpx64 says so on connecting and shows a **Pads don't light: turn on** button below the grid that switches it on.
+- **Clicked pads light on the Launchpad too:** while the Launchpad shows the mode being edited, clicking a note or CC pad in lpx64 sends that pad's note (or CC) to the Launchpad with the On colour as velocity, and the release on mouse-up, so the same pad lights there (with External LED feedback on). GLB pads use channel 1.
+- **Pressed pads show the On colour** on screen, as on the Launchpad: a pad played there, or clicked in lpx64 with the sound preview on, turns the mode's On colour and fades back to its own colour when let go.
+- **Clicked pads fade out too:** with the sound preview on, a pad clicked in lpx64 keeps its outline while the mouse button is down, then fades it out over 1.2 seconds; a click on another pad turns it off at once.
+- **Played pads fade out:** a pad let go on the Launchpad fades out on screen over 1.2 seconds; the next note played turns any fading pad off at once.
+- **Staying connected without unplugging:**
+  - Following the Launchpad no longer stops for good after 3 unanswered layout asks: it slows down to one ask every 5 seconds and goes back to every 1.5 seconds at the first answer, at any MIDI from the Launchpad, at any click or key in lpx64, and when the tab comes back.
+  - **Rescan** is a soft reconnect: every request still waiting for an answer is dropped, the listeners go, a job that hung is ended, MIDI access is asked for again and the ports are bound afresh; then lpx64 reads the Launchpad's firmware, settings, layout and Note mode again.
+  - After a mode is sent, played-pad highlights from before are cleared; after a Note mode change, lpx64 reads it back from the Launchpad 0.7 seconds later, so the screen shows what it took.
+- **Waking:** any click or key in lpx64 now wakes the Launchpad's lights, also when lpx64 didn't put it to sleep itself or was reloaded since (at most once every 10 seconds).
+- **Copy MIDI trace** (was Copy SysEx trace) now sits at the top of the settings panel.
+
 ## Unreleased: v2.1, Note mode, library and editing (December 2026)
 
 **Send mode to LPX** (v2's write with `7F`) is confirmed working on the hardware.

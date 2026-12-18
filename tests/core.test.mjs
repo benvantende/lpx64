@@ -382,7 +382,7 @@ test('note mode: messages as in the Programmer’s Reference example', () => {
 });
 
 test('note mode: the grid, chromatic and scale, rows by width, sequential', () => {
-  const c = { ...X.defaultNoteCfg(), oct: -1, trans: 0, width: 5, preset: 1 };   // C major, bottom left C2 (36)
+  const c = { ...X.defaultNoteCfg(), oct: 0, trans: 0, width: 5, preset: 1 };   // C major, octave 0: bottom left note 36
   let g = X.noteGrid(c);
   assert.deepEqual([g[56].n, g[57].n, g[48].n, g[7].n], [36, 37, 41, 78]);
   assert.deepEqual([g[56].root, g[57].in, g[58].in], [true, false, true]);
@@ -439,4 +439,160 @@ test('a mode read back from the Launchpad gets working settings', () => {
   const dark = X.blankMode(3); X.setActiveColour(dark, 0);
   assert.equal(X.repairSettings(dark), true, 'pressed colour off is repaired too');
   assert.equal(X.activeColour(dark), 0x15);
+});
+
+test('note + octave and MIDI numbers (60 = C4)', () => {
+  assert.equal(X.noteOf(0, 4), 60);
+  assert.equal(X.noteOf(1, 4), 61);
+  assert.equal(X.noteOf(0, -1), 0);
+  assert.equal(X.noteOf(7, 9), 127);
+  assert.equal(X.noteOf(11, 9), 127, 'above G9 is held at 127');
+  assert.equal(X.noteOf(0, -5), 0, 'octave below −1 is held at −1');
+  assert.equal(X.noteOf(13, 4), 61, 'note classes wrap');
+  assert.deepEqual(X.splitNote(61), { pc: 1, oct: 4 });
+  assert.deepEqual(X.splitNote(0), { pc: 0, oct: -1 });
+  assert.deepEqual(X.splitNote(200), { pc: 7, oct: 9 }, 'clamped to 127');
+  for (let n = 0; n < 128; n++) { const s = X.splitNote(n); assert.equal(X.noteOf(s.pc, s.oct), n); }
+});
+
+test('widget footprints stay on the grid', () => {
+  const d = X.footprint('drum', 6, 7);                     // aimed at the bottom-right corner
+  assert.deepEqual([d.r, d.c, d.w, d.h], [4, 4, 4, 4]);
+  assert.deepEqual(d.ids, [36, 37, 38, 39, 44, 45, 46, 47, 52, 53, 54, 55, 60, 61, 62, 63]);
+  const k = X.footprint('chrom', 7, 3);
+  assert.deepEqual([k.r, k.c, k.w, k.h], [6, 0, 8, 2]);
+  assert.equal(k.ids.length, 16); assert.equal(k.ids[0], 48);
+  assert.deepEqual(X.footprint('scalekb', -3, -2).ids.slice(0, 2), [0, 1]);
+  assert.deepEqual(X.footprint('vfader', 5, 2).ids, [2, 10, 18, 26, 34, 42, 50, 58]);
+  assert.equal(X.footprint('vfader', 5, 2).slot, 2);
+  assert.deepEqual(X.footprint('hfader', 3, 6).ids, [24, 25, 26, 27, 28, 29, 30, 31]);
+  assert.deepEqual(X.footprint('note', 9, 9).ids, [63]);
+  assert.equal(X.footprint('nope', 0, 0), null);
+});
+
+test('widget records: drum grid, keyboards', () => {
+  const v = (rec) => X.view(Uint8Array.from(rec));
+  const d = X.widgetRecords('drum', X.footprint('drum', 4, 0), { start: 36, ch: 9 });
+  assert.equal(v(d[56]).num, 36, 'bottom left is the start');
+  assert.equal(v(d[59]).num, 39);
+  assert.equal(v(d[32]).num, 48, 'top left of the block');
+  assert.equal(v(d[35]).num, 51, 'top right');
+  assert.equal(v(d[56]).ch, 10);
+  const k = X.widgetRecords('chrom', X.footprint('chrom', 6, 0), { start: 48 });
+  assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => v(k[id]).num), [48, 50, 52, 53, 55, 57, 59, 60], 'white keys');
+  assert.deepEqual([48, 49, 50, 51, 52, 53, 54, 55].map((id) => k[id].length ? v(k[id]).num : null), [null, 49, 51, null, 54, 56, 58, null], 'black keys');
+  const s = X.widgetRecords('scalekb', X.footprint('scalekb', 6, 0), { start: 48, root: 0, scale: 1 });   // C major
+  assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => v(s[id]).num), [48, 50, 52, 53, 55, 57, 59, 60]);
+  assert.equal(v(s[48]).num, 62, 'the top row goes on');
+  assert.equal(v(s[56]).col, X.COL_ROOT); assert.equal(v(s[57]).col, X.COL_SCALE);
+});
+
+test('stamping widgets onto a blank and a filled mode', () => {
+  const m = X.offMode(1);
+  const r = X.stampWidget(m, 'drum', 4, 0, { start: 36 });
+  assert.ok(r.ok); assert.equal(r.ids.length, 16);
+  const used = () => m.toks.filter((t) => t.t === 'ctl' && t.p.length).map((t) => t.id);
+  assert.equal(used().length, 16);
+  X.stampWidget(m, 'note', 0, 7, { start: 72 });
+  assert.equal(used().length, 17);
+  assert.equal(X.view(X.findCtl(m, 7).p).num, 72);
+  assert.equal(X.view(X.findCtl(m, 56).p).num, 36, 'the drum grid is untouched');
+  // onto a full chromatic grid: only the footprint changes
+  const b = X.blankMode(1), before = X.blankMode(1);
+  X.stampWidget(b, 'cc', 0, 0);
+  for (let id = 1; id < 64; id++) assert.deepEqual([...X.findCtl(b, id).p], [...X.findCtl(before, id).p]);
+  const c = X.view(X.findCtl(b, 0).p); assert.equal(c.type, 2); assert.equal(c.num, 20, 'first free CC from 20');
+  X.stampWidget(b, 'pc', 0, 1); assert.equal(X.view(X.findCtl(b, 1).p).type, 3);
+  // the round trip keeps it
+  assert.deepEqual([...X.emitSyx(X.parseSyx(X.emitSyx(b)))], [...X.emitSyx(b)]);
+});
+
+test('stamping faders: one direction per mode', () => {
+  const m = X.blankMode(1);
+  const r = X.stampWidget(m, 'vfader', 0, 3);
+  assert.ok(r.ok); assert.deepEqual(r.ids, [67]); assert.ok(X.vertical(m));
+  assert.deepEqual(X.activeFaders(m), [3]);
+  for (const id of X.faderPads(3, true)) assert.equal(X.findCtl(m, id).p.length, 0, 'pads under the fader are Off');
+  assert.equal(X.findCtl(m, 2).p.length > 0, true, 'other pads stay');
+  const no = X.stampWidget(m, 'hfader', 2, 0);
+  assert.equal(no.ok, false); assert.equal(no.conflict, 'v');
+  X.stampWidget(m, 'vfaderb', 0, 5);
+  assert.deepEqual(X.activeFaders(m), [3, 5]); assert.ok(X.view(X.findCtl(m, 69).p).bip);
+  // a pad widget over a fader's column takes the fader off
+  const d = X.stampWidget(m, 'drum', 0, 2);
+  assert.deepEqual(d.removed, [3, 5]); assert.deepEqual(X.activeFaders(m), []);
+  // with no faders left, the direction may change
+  assert.ok(X.stampWidget(m, 'hfader', 7, 0).ok); assert.equal(X.vertical(m), false);
+});
+
+test('Device Inquiry: the Launchpad X answers 03 01 (13 01 also accepted)', () => {
+  const real = [0xf0, 0x7e, 0x00, 0x06, 0x02, 0x00, 0x20, 0x29, 0x03, 0x01, 0x00, 0x00, 0x00, 0x04, 0x05, 0x02, 0xf7];   // from the owner's trace
+  assert.deepEqual(X.parseInquiry(real), { boot: false, version: '0452' });
+  const old = real.slice(); old[8] = 0x13;
+  assert.deepEqual(X.parseInquiry(old), { boot: false, version: '0452' });
+  const boot = real.slice(); boot[9] = 0x11;
+  assert.equal(X.parseInquiry(boot).boot, true);
+  const other = real.slice(); other[8] = 0x14;
+  assert.equal(X.parseInquiry(other), null);
+  assert.equal(X.parseInquiry(real.slice(0, 12)), null);
+});
+
+test('7-bit signed numbers (two’s complement)', () => {
+  assert.equal(X.s7(0x7e), -2); assert.equal(X.s7(0x7f), -1); assert.equal(X.s7(0), 0); assert.equal(X.s7(2), 2);
+  assert.equal(X.s7(0x40), -64); assert.equal(X.s7(0x3f), 63);
+  assert.equal(X.u7(-1), 0x7f); assert.equal(X.u7(-2), 0x7e); assert.equal(X.u7(0), 0); assert.equal(X.u7(2), 2); assert.equal(X.u7(-12), 0x74);
+  for (let v = -64; v < 64; v++) assert.equal(X.s7(X.u7(v)), v);
+  const m = X.noteCfgMsg({ ...X.defaultNoteCfg(), oct: -2, trans: -12, ch: 15, width: 8 });
+  assert.ok(m.slice(1, -1).every((b) => b >= 0 && b <= 0x7f), 'every data byte is 7-bit');
+});
+
+test('note mode: the real 25-byte 16h answer, and scales matched to the presets', () => {
+  // 16 00 7E 00 00 04 01 + eleven bytes: chromatic, octave −2 (C0 in Novation's names, note 24), no transposition,
+  // channel 1, 4 fingers, scale type 1. The trace cut it after the first scale byte; both readings are tested.
+  const head = [0xf0, 0x00, 0x20, 0x29, 0x02, 0x0c, 0x16, 0x00, 0x7e, 0x00, 0x00, 0x04, 0x01];
+  const minorMask = [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0];        // flags for 1–11 semitones above the root: natural minor
+  const f = [...head, ...minorMask, 0xf7];
+  assert.equal(f.length, 25);
+  const c = X.parseNoteCfg(f);
+  assert.deepEqual([c.scale, c.oct, c.trans, c.ch, c.width], [false, -2, 0, 0, 4]);
+  assert.equal(X.noteBase(c), 12, 'octave −2 starts on note 12 (36 − 24), not 126 octaves up');
+  assert.equal(c.preset, 0); assert.equal(c.custom, null, 'a preset, not "Custom scale"');
+  const g = X.noteGrid(c);
+  assert.equal(g[56].n, 12, 'bottom left'); assert.equal(g[7].n, 12 + 7 * 4 + 7, 'top right: no clipping');
+  // the other reading: steps from the root, padded
+  const steps = [0, 2, 4, 5, 7, 9, 11, 0, 0, 0, 0];             // major
+  const c2 = X.parseNoteCfg([...head, ...steps, 0xf7]);
+  assert.equal(X.SCALES[c2.preset][0], 'Major'); assert.equal(c2.custom, null);
+  const blues = X.parseNoteCfg([...head, ...[0, 3, 5, 6, 7, 10, 0x7f, 0x7f, 0x7f, 0x7f, 0x7f], 0xf7]);
+  assert.equal(X.SCALES[blues.preset][0], 'Blues');
+  // a scale that is no preset stays custom
+  const odd = X.parseNoteCfg([...head, ...[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 0xf7]);
+  assert.equal(odd.custom.join(), '0,1,11');
+  // every preset survives both forms
+  for (let i = 0; i < 16; i++) {
+    const iv = X.SCALES[i][1];
+    assert.equal(X.matchPreset(X.decodeScaleDef(X.encodeScaleDef(iv)).iv), i, 'mask ' + i);
+    assert.equal(X.matchPreset(X.decodeScaleDef(X.encodeScaleDef(iv, { kind: 'steps', pad: 0 })).iv), i, 'steps ' + i);
+  }
+  // after such an answer, a chosen preset goes back in the Launchpad's own eleven-byte form
+  const back = X.noteCfgMsg({ ...c, preset: 1 });               // major, in the flag form the Launchpad used
+  assert.equal(back.length, 25);
+  assert.deepEqual(back.slice(7, 13), [0x00, 0x7e, 0x00, 0x00, 0x04, 0x01]);
+  assert.deepEqual(back.slice(13, 24), [0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1]);
+  assert.equal(X.SCALES[X.parseNoteCfg(back).preset][0], 'Major');
+  // without such an answer: type 0 and a preset number, as in the Reference
+  assert.deepEqual(X.noteCfgMsg({ ...X.defaultNoteCfg(), preset: 8 }).slice(12, 14), [0, 8]);
+});
+
+test('note mode: octave 0 starts on note 36, as the Launchpad X plays it', () => {
+  // The owner's Launchpad sent 12 semitones lower than lpx64's grid with octave 0 = 48 (the Reference's "C2" guess).
+  assert.equal(X.NOTE_OCT0, 36);
+  assert.equal(X.noteBase({ ...X.defaultNoteCfg(), oct: 0 }), 36);
+  assert.equal(X.noteBase({ ...X.defaultNoteCfg(), oct: 1, trans: 2 }), 50);
+  const g = X.noteGrid({ ...X.defaultNoteCfg(), oct: -2, width: 4 });
+  assert.equal(g[56].n, 12, 'octave −2: bottom left note 12');
+  assert.equal(g[1].n, 12 + 7 * 4 + 1, 'top row (row 7 from the bottom), column 1 (from 0)');
+  const low = X.noteGrid({ ...X.defaultNoteCfg(), oct: -4, width: 4 });
+  assert.equal(low[56], null, 'octave −4: the bottom rows are below note 0 and play nothing');
+  assert.equal(low[1].n, 17, 'top row, column 1: note 17');
 });

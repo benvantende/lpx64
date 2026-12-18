@@ -59,6 +59,6 @@ test('lookup priority: MPC project > .xmm Q-Link > OP-Z > Minilogue XD', () => {
 });
 
 test('settings: defaults, and damaged values fall back', () => {
-  assert.deepEqual(X.normSettings({ follow: false, autoSleep: 'yes', slots8: false }), { v: 1, follow: false, autoSleep: true, slots8: false, slotByte: false });
+  assert.deepEqual(X.normSettings({ follow: false, autoSleep: 'yes', slots8: false }), { v: 1, follow: false, autoSleep: true, slots8: false, slotByte: false, c3names: false });
   assert.deepEqual(X.normSettings(null), X.defaultSettings());
 });

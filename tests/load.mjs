@@ -11,14 +11,14 @@ const midiPart = part(/\/\*MIDI-START\*\/([\s\S]*?)\/\*MIDI-END\*\//, 'MIDI');
 const names = `MidiCore, createPacer, createMockTransport,
   PRE, CM, HEAD, WRITE, READ, REPLY, ACK, PART, NOSLOT, PADS, NCTL, isFader, parseSyx, emitSyx, findCtl, ctl, setB, view, newPayload,
   TOGGLE, AFTERTOUCH, GLOBAL, FIXVEL, setNum, setChannel, setBit, activeColour, setActiveColour,
-  NSLOTS, fitSlots, SCALES, inScale, replaceColour, noteRange, transposeNotes, modeArrows, setModeArrows, isReadBack, repairSettings, ARROW_CC,
-  COL_ROOT, COL_SCALE, COL_DIM, SEQ_WIDTH, defaultNoteCfg, noteModeMsg, noteCfgMsg, noteNavMsg, parseNoteMode, parseNoteCfg, scaleIv, noteBase, noteGrid,
+  NSLOTS, fitSlots, SCALES, inScale, replaceColour, noteRange, transposeNotes, modeArrows, setModeArrows, isReadBack, repairSettings, OCT_LO, OCT_HI, noteOf, splitNote, WIDGETS, footprint, freeCC, widgetRecords, stampWidget, ARROW_CC,
+  COL_ROOT, COL_SCALE, COL_DIM, SEQ_WIDTH, NOTE_OCT0, s7, u7, decodeScaleDef, encodeScaleDef, matchPreset, defaultNoteCfg, noteModeMsg, noteCfgMsg, noteNavMsg, parseNoteMode, parseNoteCfg, scaleIv, noteBase, noteGrid,
   LIB_V, libName, setRecord, modeRecord, checkRecord, makeLibrary, readNoteMode, FILL_DIRS, seqOrder, seqValues, eqBytes, makeHistory, gridAt, navStep, DOC_LAYOUTS,
   vertical, setVertical, faderPads, activeFaders, covered, padNo, signature, offMode, blankMode, STARTERS, applyStarter, makeZip, readZip,
   projectTargets, projectQLinks, qlinkText, parseXmm, chooseXmm, opzLabel, xdLabel, ccTarget, defaultSettings, normSettings,
   sx, isLpx, INQUIRY, parseInquiry, LAYOUT, layoutOfSlot, slotOfLayout, msgLayout, askLayout, parseLayout,
   HWCMD, defaultHw, hwSet, hwAsk, hwReply, sleepMsg, hex,
-  portRank, pickPort, fromLpx, identify, askLayoutNow, readSetting, readHardware, readMode, writeMode, ccMessages, sendPaced`;
+  portRank, pickPort, fromLpx, identify, askLayoutNow, readSetting, readHardware, readMode, writeMode, ccMessages, sendPaced, makePollGate, softReconnect`;
 export const X = new Function(`${midiCore}\n${core}\n${midiPart}\nreturn { ${names} };`)();
 
 // A mode file in the shape Novation Components saves (header, name, 21 record, 72 records, settings pairs).

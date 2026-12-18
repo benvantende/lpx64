@@ -165,6 +165,16 @@ button.hwb:hover{border-color:var(--muted);color:var(--ink)}
 button.hwb.lit{color:var(--accent)}
 .pad.nmode{cursor:pointer}
 .pad.flash{box-shadow:0 0 0 2px var(--tip),0 0 12px #ffbf3588}
+/* let go: the outline fades out slowly, as a pad played on the Launchpad (cut off by the next click) */
+.pad.flashfade{animation:flashfade 1.2s ease-out forwards}
+@keyframes flashfade{from{box-shadow:0 0 0 2px var(--tip),0 0 12px #ffbf3588}to{box-shadow:0 0 0 2px #ffbf3500,0 0 0 #ffbf3500}}
+@media (prefers-reduced-motion:reduce){.pad.flashfade{animation-duration:.3s}}
+/* A Custom mode with an On colour: a pressed pad shows it, as on the Launchpad (played there, or clicked here with the
+   sound preview on), and fades back to its own colour when let go. --on / --onink are set by renderSurface. */
+.lp.oncol .pad.hit,.lp.oncol .pad.flash{background:var(--on)!important;color:var(--onink)!important;filter:none}
+.lp.oncol .pad.fade,.lp.oncol .pad.flashfade{animation:onfade 1.2s ease-out forwards}
+@keyframes onfade{from{background:var(--on);color:var(--onink);box-shadow:0 0 0 2px #fff,0 0 14px #fff8}to{box-shadow:0 0 0 2px #fff0,0 0 0 #fff0}}
+@media (prefers-reduced-motion:reduce){.lp.oncol .pad.fade,.lp.oncol .pad.flashfade{animation-duration:.3s}}
 .surfnote button{font-size:12px;padding:1px 8px;margin-left:6px}
 .hwb.logo{background:none;border-color:transparent;color:#6d737b;font:800 11px var(--sans);letter-spacing:.04em}
 .pad{aspect-ratio:1;min-width:0;border-radius:5px;padding:3px;border:1px solid #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;font-family:var(--mono);box-shadow:inset 0 0 0 1px #ffffff14,0 2px 3px #000a;overflow:hidden}
@@ -176,6 +186,10 @@ button.hwb.lit{color:var(--accent)}
 .pad .tdot{position:absolute;left:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0008}
 .pad[aria-pressed="true"],.fstrip[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px;z-index:1}
 .pad.hit{filter:brightness(1.45) saturate(1.1);box-shadow:0 0 0 2px #fff,0 0 14px #fff8}
+/* a released pad fades out slowly; the next note played cuts the fade off (fadeKey / cutFades) */
+.pad.fade{animation:padfade 1.2s ease-out forwards}
+@keyframes padfade{from{filter:brightness(1.45) saturate(1.1);box-shadow:0 0 0 2px #fff,0 0 14px #fff8}to{filter:none;box-shadow:0 0 0 0 #fff0,0 0 0 #fff0}}
+@media (prefers-reduced-motion:reduce){.pad.fade{animation-duration:.3s}}
 .pad.ro{cursor:default}
 .pad:hover:not(.ro):not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px #ffffff55,0 2px 3px #000a}
 .fstrip{position:relative;min-width:0;border-radius:6px;background:#101215;border:1px solid #2b2f35;padding:0;overflow:hidden;font-family:var(--mono);color:var(--ink)}
@@ -225,6 +239,65 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;pa
 .mf input[type=number]{width:6ch;box-sizing:content-box;background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:5px 6px}
 .mrow .nn{font:500 13px var(--mono);color:var(--muted);padding-bottom:6px;min-width:3.5ch}
 .mrow .chk{margin:0 0 6px}
+.acts.trace{margin:0 0 10px;display:flex;justify-content:flex-end}
+/* side panel: Widgets | Edit */
+.itabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:0 0 12px;background:#0d0e10;border:1px solid var(--line);border-radius:7px;padding:3px}
+.itabs button{border:0;background:none;padding:5px 8px;border-radius:5px;font-size:12.5px;color:var(--muted)}
+.itabs button[aria-selected="true"]{background:#2a2d32;color:var(--ink);box-shadow:inset 0 -2px 0 var(--tip)}
+.ehead{display:flex;align-items:flex-start;gap:8px}
+.ehead h2{flex:1;min-width:0}
+.ehead .ico{padding:3px 6px;flex:none}
+.wgroup{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px}
+.wgroup:first-of-type{margin-top:4px}
+.wlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.widget{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;padding:7px 8px;text-align:left;min-height:46px;cursor:grab;background:#1a1c20}
+.widget .wn{font-size:12px;line-height:1.2}
+.widget .wsz{grid-column:2;font:500 10.5px var(--mono);color:var(--muted)}
+.widget .wico{grid-row:1 / span 2}
+.widget[aria-pressed="true"]{border-color:var(--tip);box-shadow:inset 0 0 0 1px var(--tip);background:#2a2618}
+.widget.clash{opacity:.5}
+.wico{display:grid;gap:1px;align-content:center;justify-content:center;width:42px;height:42px}
+.wico i{display:block;width:4px;height:4px;background:#2b8ad8;border-radius:1px}
+.wico i.dark{background:#174a73}
+.wico i.gap{background:transparent}
+.wico i.fad{background:#3fb763}
+.wico i.mid{background:#d7f5df}
+.wico i.cc{background:#4cc26b}
+.wico i.pc{background:#c157d6}
+.wico.one i{width:12px;height:12px;border-radius:3px}
+.fpbox{pointer-events:none;z-index:3;position:relative;border:2px dashed var(--tip);border-radius:7px;background:#ffbf3526;display:flex;align-items:flex-end;padding:3px 6px;font:600 10px/1.2 var(--sans);color:#ffd98a;text-shadow:0 1px 2px #000;overflow:hidden}
+.fpbox.clash{border-color:#e05a5a;background:#e05a5a26;color:#ffaaaa}
+body.placing #device .lp>*{cursor:copy}
+.wintro{margin:0 0 4px}
+/* below the grid: the mode-wide On colour */
+#gridbar{display:flex;justify-content:center;gap:8px;margin:10px auto 0;max-width:600px}
+.oncolb{display:inline-flex;align-items:center;gap:8px;padding:5px 12px}
+.oncolb .sw{width:20px;height:15px;border-radius:3px;border:1px solid #0008}
+.oncolb .sw.off{background:repeating-linear-gradient(135deg,#1b1d20 0 3px,#3a3d42 3px 4px)!important}
+.oncolb .v{font:500 11px var(--mono);color:var(--muted)}
+.arwchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:12.5px;cursor:pointer}
+.arwchip input{margin:0}
+.fbfix{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;color:#ffb3b3;border-color:#7a3a3a;background:#2a1a1a;font-size:12.5px}
+#gridbar{flex-wrap:wrap}
+.colpop{position:fixed;z-index:60;width:276px;background:#2d3036;border:1px solid var(--line);border-left:3px solid var(--tip);border-radius:8px;padding:10px 12px;box-shadow:0 10px 30px #000a}
+.colpop .f{margin:0}
+.qpal{display:grid;grid-template-columns:repeat(15,1fr);gap:3px}
+.qpal button{padding:0;height:16px;border-radius:3px;border:1px solid #0006}
+.qpal button.off{background:repeating-linear-gradient(135deg,#1b1d20 0 3px,#3a3d42 3px 4px)!important}
+.qpal button[aria-pressed="true"],.qpal button:focus-visible{outline:2px solid #fff;outline-offset:0;z-index:1}
+.paltog{margin-top:6px;font-size:11.5px;padding:3px 9px}
+.nsel{display:inline-flex;gap:4px;align-items:center}
+.nsel select{background:#0d0e10;border:1px solid var(--line);border-radius:5px;padding:5px 3px}
+.nsel .nnum{font:500 11px var(--mono);color:var(--muted);min-width:3ch;padding-left:2px}
+.block{border:1px solid var(--line);border-radius:8px;padding:8px 10px 10px;margin-bottom:12px;background:#1a1c20}
+.block>.k{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.block .mrow{margin-bottom:8px}
+.bcols{display:flex;gap:6px;flex-wrap:wrap}
+.bcols button{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:12px}
+.bcols .sw{width:16px;height:12px;border-radius:2px;border:1px solid #0008}
+.rmrow{margin-top:6px;display:flex;justify-content:flex-end}
+#bRemove{display:inline-flex;align-items:center;gap:6px;color:#ff9b9b;border-color:#5a3434}
+#bRemove:hover{border-color:#e05a5a}
 .used .rep{display:inline-flex;gap:4px;align-items:center;margin:0 0 0 auto;font-size:11.5px;color:var(--muted);cursor:pointer}
 .used .rep input{margin:0}
 .nmset{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:12px}
@@ -290,6 +363,7 @@ dialog .btns{display:grid;gap:8px}
   <button id="bConn" type="button" class="pulse">Connect</button>
   <button id="bSet" class="ico" type="button" aria-expanded="false" aria-controls="settings" title="MIDI ports, Follow mode, Auto sleep and the Launchpad X's own settings" aria-label="Settings" data-icon="settings"></button><button id="bSleep" class="ico" type="button" disabled aria-pressed="false" title="Sleep: turn off all the Launchpad's lights until you touch a pad (or click again)." aria-label="Sleep: turn off the Launchpad's lights" data-icon="moon"></button>
   <div id="settings" class="pop" role="dialog" aria-label="Settings" hidden>
+    <div class="acts trace"><button id="bTrace" type="button" title="Copy the MIDI trace: every SysEx message to and from the Launchpad, with the firmware, ports and slot settings, to the clipboard. Paste it into a message when something doesn’t work." data-icon="copy">Copy MIDI trace</button></div>
     <div class="pop-h"><h3>Editor &amp; connection</h3><span class="badge" id="connBadge">Not connected</span></div>
     <div id="connPorts" class="ports" hidden><label for="sIn" title="Where the editor listens: replies from the Launchpad X and the pads you play. Default: its MIDI port (for example “LPX MIDI”, or “MIDIIN2 (LPX MIDI)” on Windows), not the DAW port.">MIDI in</label><select id="sIn" title="Where the editor listens: replies from the Launchpad X and the pads you play. Default: its MIDI port (for example “LPX MIDI”, or “MIDIIN2 (LPX MIDI)” on Windows), not the DAW port."></select><label for="sOut" title="Where the editor sends to: modes, settings and the values of a loaded MPC project. Default: the Launchpad X's MIDI port (for example “LPX MIDI”, or “MIDIOUT2 (LPX MIDI)” on Windows).">MIDI out</label><select id="sOut" title="Where the editor sends to: modes, settings and the values of a loaded MPC project. Default: the Launchpad X's MIDI port (for example “LPX MIDI”, or “MIDIOUT2 (LPX MIDI)” on Windows)."></select></div>
     <p class="hint" id="connHint">Connect the Launchpad X to choose its MIDI ports.</p>
@@ -299,8 +373,7 @@ dialog .btns{display:grid;gap:8px}
     <div id="hwRows"></div>
     <div class="pop-h"><h3>Custom slots &amp; diagnostics</h3><span class="badge" id="trBadge">No SysEx yet</span></div>
     <div id="diagRows"></div>
-    <p class="hint">The trace lists every SysEx message to and from the Launchpad (its first 14 bytes). When sending or reading doesn’t do what you expect, copy it and keep it with a note of what you did.</p>
-    <div class="acts"><button id="bTrace" type="button" title="Copy the SysEx trace, with the firmware, ports and slot settings, to the clipboard" data-icon="copy">Copy SysEx trace</button></div>
+    <p class="hint">The trace lists every SysEx message to and from the Launchpad (up to 32 bytes of each). When sending or reading doesn’t do what you expect, copy it with <b>Copy MIDI trace</b> at the top and keep it with a note of what you did.</p>
   </div>
   <span class="sep"></span>
   <button id="bReadAll" type="button" disabled title="Read every Custom Mode slot from the Launchpad X into the editor (if your Launchpad answers read requests: not documented by Novation)">Read all</button>
@@ -313,8 +386,8 @@ dialog .btns{display:grid;gap:8px}
 <div id="updateBar" class="update-bar" hidden role="status"><span>A new version of lpx64 is ready.</span><button id="bUpdate" type="button" class="primary">Update now</button></div>
 <main>
   <nav id="pages" aria-label="Mode select"></nav>
-  <section aria-label="Launchpad surface"><div class="pagetools" id="ptools"></div><div id="device"></div><p class="surfnote" id="surfnote"></p></section>
-  <aside id="insp" aria-label="Selected pad or fader"></aside>
+  <section aria-label="Launchpad surface"><div class="pagetools" id="ptools"></div><div id="device"></div><div id="gridbar"></div><p class="surfnote" id="surfnote"></p></section>
+  <aside id="insp" aria-label="Widgets, and the selected pad or fader"></aside>
 </main>
 <dialog id="dlg" aria-labelledby="dlgH"><h2 id="dlgH"></h2><div id="dlgT" class="dlgt"></div><div class="btns" id="dlgB"></div></dialog>
 <dialog id="libDlg" class="lib" aria-labelledby="libH"><h2 id="libH">Library: saved in this browser</h2><div id="libBody"></div><div class="end"><button id="bLibClose" type="button" class="primary">Close</button></div></dialog>
@@ -866,6 +939,73 @@ function applyStarter(pg,key,ch,opts){
   for(let id=0;id<NCTL;id++) ctl(pg,id).p=Uint8Array.from(f(id)||[]);
   setVertical(pg,!!s.vert); if(s.arrows) setModeArrows(pg,s.arrows); return pg;
 }
+/* Note + octave ↔ MIDI number, named as on the MPC: 60 = C4, so octaves run −1 (0–11) to 9 (120–127). */
+const OCT_LO=-1, OCT_HI=9;
+const noteOf=(pc,oct)=>Math.max(0,Math.min(127,(Math.max(OCT_LO,Math.min(OCT_HI,oct|0))+1)*12+((pc|0)%12+12)%12));
+const splitNote=n=>{ n=Math.max(0,Math.min(127,n|0)); return {pc:n%12,oct:Math.floor(n/12)-1}; };
+/* Widgets, as in Novation Components: blocks placed on the 8×8 grid without touching the rest of the mode.
+   w × h in pads (columns × rows); a fader takes a whole column (vertical) or row (horizontal).
+   opts: start (lowest note), ch 0–15, col (pad colour), rootCol, root 0–11 and scale (index in SCALES), num (CC / program). */
+const WIDGETS={
+  vfader:{name:"Vertical Unipolar Fader",group:"Faders",w:1,h:8,fader:"v"},
+  vfaderb:{name:"Vertical Bipolar Fader",group:"Faders",w:1,h:8,fader:"v",bip:true},
+  hfader:{name:"Horizontal Unipolar Fader",group:"Faders",w:8,h:1,fader:"h"},
+  hfaderb:{name:"Horizontal Bipolar Fader",group:"Faders",w:8,h:1,fader:"h",bip:true},
+  chrom:{name:"Chromatic Keyboard",group:"Notes",w:8,h:2,notes:true,def:{start:48,col:2,rootCol:9,sharpCol:45}},
+  scalekb:{name:"Scale Keyboard",group:"Notes",w:8,h:2,notes:true,scale:true,def:{start:48,root:0,scale:1,col:COL_SCALE,rootCol:COL_ROOT}},
+  drum:{name:"Drum Grid",group:"Notes",w:4,h:4,notes:true,def:{start:36,col:13}},
+  note:{name:"MIDI Note",group:"Notes",w:1,h:1,notes:true,def:{start:60,col:41}},
+  cc:{name:"CC Button",group:"Control Buttons",w:1,h:1,def:{col:21}},
+  pc:{name:"Program Change",group:"Control Buttons",w:1,h:1,def:{col:53,num:0}}};
+/* Where a widget lands when aimed at row r, column c (from the top left, 0–7): its top-left corner is moved so the
+   whole block stays on the grid. A vertical fader takes column c, a horizontal one row r.
+   Returns {r,c,w,h,ids} (ids: the pads it covers, from the top left), or for a fader also {slot}. */
+function footprint(key,r,c){
+  const W=WIDGETS[key]; if(!W) return null; const cl=(x,n)=>Math.max(0,Math.min(8-n,x|0));
+  if(W.fader==="v"){ const col=Math.max(0,Math.min(7,c|0)); return {r:0,c:col,w:1,h:8,slot:col,ids:faderPads(col,true)}; }
+  if(W.fader==="h"){ const row=Math.max(0,Math.min(7,r|0)); return {r:row,c:0,w:8,h:1,slot:row,ids:faderPads(row,false)}; }
+  const r0=cl(r,W.h), c0=cl(c,W.w), ids=[];
+  for(let y=r0;y<r0+W.h;y++) for(let x=c0;x<c0+W.w;x++) ids.push(y*8+x);
+  return {r:r0,c:c0,w:W.w,h:W.h,ids};
+}
+// The lowest CC number from `from` up that no pad or fader of the mode uses yet.
+function freeCC(pg,from=20){ const used=new Set(); for(const t of pg.toks) if(t.t==="ctl"&&t.p[0]===2) used.add(view(t.p).num); for(let n=from;n<128;n++) if(!used.has(n)) return n; return from; }
+// The records a note widget gives its footprint: id → bytes (an empty array is Off).
+function widgetRecords(key,fp,o){
+  const W=WIDGETS[key], d={...(W.def||{}),...o}, ch=(d.ch|0)&15, out={};
+  const at=(rb,c)=>(fp.r+fp.h-1-rb)*8+fp.c+c;   // row from the block's bottom, column from its left
+  if(key==="note"){ out[fp.ids[0]]=noteRec(d.start,d.col,ch); return out; }
+  if(key==="drum"){ for(let rb=0;rb<4;rb++) for(let c=0;c<4;c++){ const n=d.start+rb*4+c; out[at(rb,c)]=n>127?[]:noteRec(n,d.col,ch); } return out; }
+  if(key==="chrom"){ const base=d.start-((d.start%12)+12)%12;   // the C at or below the start
+    for(let c=0;c<8;c++){ const n=base+[0,2,4,5,7,9,11,12][c]; out[at(0,c)]=n>127?[]:noteRec(n,n%12?d.col:d.rootCol,ch);
+      const s=[null,1,3,null,6,8,10,null][c], m=s==null?null:base+s; out[at(1,c)]=m==null||m>127?[]:noteRec(m,d.sharpCol,ch); } return out; }
+  if(key==="scalekb"){ const iv=(SCALES[d.scale]||SCALES[0])[1], root=((d.root|0)%12+12)%12;
+    let n=d.start; while(!inScale(iv,root,n)&&n<127) n++;   // the first scale note at or above the start
+    const list=[]; for(;list.length<16&&n<=127;n++) if(inScale(iv,root,n)) list.push(n);
+    for(let k=0;k<16;k++){ const x=list[k]; out[at(k>>3,k&7)]=x==null?[]:noteRec(x,(x-root)%12===0?d.rootCol:d.col,ch); } return out; }
+  return out;
+}
+/* Put a widget on the grid at row r, column c, as one edit. Pads outside its footprint are not touched; a fader
+   whose column or row overlaps the footprint is removed (its pads come back Off). A fader that would run the other
+   way than the mode's faders is refused: a Launchpad X mode has one fader direction.
+   Returns {ok, ids (the new pads, or [fader id]), removed (fader slots taken off), conflict} or {ok:false, conflict:"v"|"h"}. */
+function stampWidget(pg,key,r,c,o={}){
+  const W=WIDGETS[key], fp=footprint(key,r,c); if(!fp) return {ok:false};
+  const vert=vertical(pg), had=activeFaders(pg);
+  if(W.fader){ const wantV=W.fader==="v", others=had.filter(i=>!(wantV===vert&&i===fp.slot));
+    if(others.length&&wantV!==vert) return {ok:false,conflict:vert?"v":"h",ids:[]};
+    if(!others.length) setVertical(pg,wantV);
+    const t=ctl(pg,PADS+fp.slot), old=t.p.length?view(t.p):null, ch=o.ch!=null?o.ch&15:old?old.ch-1:0;
+    t.p=Uint8Array.from([2,o.col!=null?o.col:old?old.col:FCOLS[fp.slot],0,ch,8|(W.bip?1:0),0,o.num!=null?o.num:old?old.num:freeCC(pg,1),127]);
+    for(const id of fp.ids) ctl(pg,id).p=new Uint8Array(0);
+    return {ok:true,ids:[PADS+fp.slot],removed:[],fp}; }
+  const cov=covered(pg), removed=[...new Set(fp.ids.filter(id=>cov[id]!=null).map(id=>cov[id]))];
+  for(const i of removed) ctl(pg,PADS+i).p=new Uint8Array(0);
+  if(W.notes){ const rec=widgetRecords(key,fp,o); for(const id of fp.ids) ctl(pg,id).p=Uint8Array.from(rec[id]||[]); }
+  else { const d={...W.def,...o}, ch=(d.ch|0)&15, id=fp.ids[0];
+    ctl(pg,id).p=key==="cc"?Uint8Array.from([2,d.col,0,ch,0,0,d.num!=null?d.num:freeCC(pg),127,0]):Uint8Array.from([3,d.col,0,TOGGLE|ch,0,0,0,d.num|0,d.num|0]); }
+  return {ok:true,ids:fp.ids.slice(),removed,fp};
+}
 // Every pad and fader of a mode whose colour is one of `from` gets colour `to`. Returns how many changed.
 function replaceColour(pg,from,to){ const set=new Set([].concat(from)); let n=0;
   for(const t of pg.toks) if(t.t==="ctl"&&t.p.length&&set.has(t.p[1])&&t.p[1]!==to){ setB(t,1,to); n++; } return n; }
@@ -1058,11 +1198,11 @@ function ccTarget(targets,ch,cc,xmm,qinfo){ const k=ch+":"+cc, tg=targets&&targe
 // The editor's own switches, saved with the session; anything missing or wrong falls back to its default.
 // slots8: Read all / Send all use Custom 1–8 (firmware 2.0+); off: 1–4. slotByte: write with the slot number in
 // place of 7F (the v1 way, for experiments: on the hardware it did not land).
-function defaultSettings(){ return {v:1,follow:true,autoSleep:true,slots8:true,slotByte:false}; }
+function defaultSettings(){ return {v:1,follow:true,autoSleep:true,slots8:true,slotByte:false,c3names:false}; }
 function normSettings(j){
   if(!j||typeof j!=="object") return defaultSettings();
   const bool=(x,d)=>typeof x==="boolean"?x:d;
-  return {v:1,follow:bool(j.follow,true),autoSleep:bool(j.autoSleep,true),slots8:bool(j.slots8,true),slotByte:bool(j.slotByte,false)};
+  return {v:1,follow:bool(j.follow,true),autoSleep:bool(j.autoSleep,true),slots8:bool(j.slots8,true),slotByte:bool(j.slotByte,false),c3names:bool(j.c3names,false)};
 }
 
 /* ---- Launchpad X SysEx (Novation's Launchpad X Programmer's Reference): F0 00 20 29 02 0C <cmd> <data> F7.
@@ -1071,10 +1211,11 @@ const LPX_PRE=PRE;
 const sx=(...b)=>[0xF0,...LPX_PRE,...b,0xF7];
 const isLpx=d=>!!d&&d.length>=8&&d[0]===0xF0&&LPX_PRE.every((x,i)=>d[i+1]===x)&&d[d.length-1]===0xF7;
 const INQUIRY=[0xF0,0x7E,0x7F,0x06,0x01,0xF7];
-// The Device Inquiry answer: F0 7E <id> 06 02 00 20 29 13 01 00 00 <4 version digits> F7 (13 01 = Launchpad X).
+// The Device Inquiry answer: F0 7E <id> 06 02 00 20 29 03 01 00 00 <4 version digits> F7. The owner's Launchpad X
+// answers 03 01 (trace, 2026-12-18); 13 01, which lpx64 expected before, is also accepted.
 function parseInquiry(d){
   if(!d||d.length<17||d[0]!==0xF0||d[1]!==0x7E||d[3]!==0x06||d[4]!==0x02) return null;
-  if(![0x00,0x20,0x29,0x13].every((x,i)=>d[5+i]===x)) return null;
+  if(![0x00,0x20,0x29].every((x,i)=>d[5+i]===x)||(d[8]!==0x03&&d[8]!==0x13)) return null;
   if(d[9]!==0x01&&d[9]!==0x11) return null;
   return {boot:d[9]===0x11,version:[...d.slice(12,16)].map(x=>x&15).join("")};
 }
@@ -1119,17 +1260,34 @@ function hwReply(d){
 const sleepMsg=on=>sx(0x09,on?0:1);
 /* Note mode (Programmer's Reference, "Set Note Mode's mode / configuration"):
    15h <0 chromatic | 1 scale>; 16h <mode> <octave> <transposition> <channel 0–15> <width> <scale type> <scale>.
-   Octave and transposition are signed 7-bit (40h and up are negative); octave 0 is note 48 (C3 in lpx64, which names 60 C4; the Reference calls it C2).
+   Octave and transposition are signed 7-bit (40h and up are negative); octave 0 starts on note 36 (NOTE_OCT0). The Reference's "C2" read as 48 put every pad 12 semitones too high: the owner's
+   Launchpad X sends 12 lower than that for each pad (2026-12-18), so octave 0 is note 36.
    Width: the number of pads in a row that don't overlap (2–5 fingers); Sequential is not documented, 8 is a guess.
-   Scale type 0: one byte, a preset 0–15 (SCALES); type 1: eleven bytes, 1 = in scale, for the notes above the root.
+   Scale type 0: one byte, a preset 0–15 (SCALES); type 1: eleven bytes. The owner's Launchpad answers 16h with type 1
+   and eleven bytes (25 bytes in all) even for a preset scale. What the eleven bytes hold is not yet seen in full:
+   either a flag per note 1–11 semitones above the root (all bytes 0 or 1), or the scale's steps from the root (0, 2,
+   3, 5 …, then padding). decodeScaleDef reads both, and the scale is matched against the 16 presets.
    The transposition is also the root of the scale (Left/Right on the Launchpad). */
 const NOTE_ASK=[0x15,0x16];
 const SEQ_WIDTH=8;
-const s7=v=>v>=64?v-128:v, u7=v=>v&127;
+const s7=v=>(v&127)>=64?(v&127)-128:v&127, u7=v=>v&127;   // 7-bit signed (two's complement): 7Eh = −2, −1 = 7Fh
 function defaultNoteCfg(){ return {scale:false,oct:0,trans:0,ch:0,width:5,preset:0,custom:null}; }
 function noteModeMsg(scale){ return sx(0x15,scale?1:0); }
-function noteCfgMsg(c,mode=c.scale){ const def=c.custom?[1,...c.custom.map(x=>x?1:0)]:[0,c.preset&15];
-  return sx(0x16,mode?1:0,u7(c.oct),u7(c.trans),c.ch&15,c.width,...def); }
+// The eleven bytes of a type 1 scale: {iv (steps from the root, 0 first), kind "mask" | "steps", pad (steps: the byte after the list)}.
+function decodeScaleDef(b){ b=[...b].slice(0,11).map(x=>x&127);
+  if(b.every(x=>x<=1)) return {iv:[0,...b.map((x,i)=>x?i+1:-1).filter(x=>x>0)],kind:"mask"};
+  const iv=[0]; let i=b[0]===0?1:0; for(;i<b.length&&b[i]>iv[iv.length-1]&&b[i]<12;i++) iv.push(b[i]);
+  return {iv,kind:"steps",pad:i<b.length?b[i]:0}; }
+function encodeScaleDef(iv,fmt){ const set=[...new Set(iv.map(x=>((x%12)+12)%12))].sort((a,b)=>a-b);
+  if(fmt&&fmt.kind==="steps"){ const out=set.slice(0,11); while(out.length<11) out.push(fmt.pad|0); return out; }
+  return [...Array(11)].map((_,k)=>set.includes(k+1)?1:0); }
+// The preset (index in SCALES) with exactly these steps, or −1.
+function matchPreset(iv){ const k=[...new Set(iv)].sort((a,b)=>a-b).join(); return SCALES.findIndex(([,x])=>x.join()===k); }
+/* 16h to send. When the Launchpad has answered in the eleven-byte form (c.fmt), the scale goes back in that same
+   form, so it gets what it gives; else a preset as type 0 (the Reference), a custom scale as type 1 flags. */
+function noteCfgMsg(c,mode=c.scale){ const iv=scaleIv(c);
+  const def=c.fmt?[1,...encodeScaleDef(iv,c.fmt)]:c.custom?[1,...encodeScaleDef(iv)]:[0,c.preset&15];
+  return sx(0x16,mode?1:0,u7(c.oct),u7(c.trans),c.ch&15,u7(c.width),...def.map(u7)); }
 const noteNavMsg=c=>sx(0x16,c.scale?1:0,u7(c.oct),u7(c.trans));
 // Answers: 15h → true/false (scale mode), 16h → a configuration; null when it isn't one.
 function parseNoteMode(d){ return isLpx(d)&&d[6]===0x15&&d.length>=9?d[7]===1:null; }
@@ -1137,10 +1295,16 @@ function parseNoteCfg(d,base){
   if(!isLpx(d)||d[6]!==0x16) return null; const a=[...d.slice(7,d.length-1)]; if(a.length<3) return null;
   const c={...(base||defaultNoteCfg()),scale:a[0]===1,oct:s7(a[1]),trans:s7(a[2])};
   if(a.length>=5){ c.ch=a[3]&15; c.width=a[4]; }
-  if(a.length>=7){ if(a[5]===1&&a.length>=17){ c.custom=a.slice(6,17).map(x=>!!x); } else { c.custom=null; c.preset=a[6]&15; } }
+  if(a.length>=7){ if(a[5]===1&&a.length>=17){ const d=decodeScaleDef(a.slice(6,17)), p=matchPreset(d.iv);
+      c.fmt={kind:d.kind,pad:d.pad}; if(p>=0){ c.preset=p; c.custom=null; } else c.custom=d.iv; }
+    else { c.custom=null; c.preset=a[6]&15; c.fmt=null; } }
   return c; }
-function scaleIv(c){ return c.custom?[0,...c.custom.map((x,i)=>x?i+1:-1).filter(x=>x>0)]:(SCALES[c.preset]||SCALES[0])[1]; }
-const noteBase=c=>48+12*c.oct+c.trans;
+// The scale's steps from the root. custom: steps (or, as saved by lpx64 before 2.2, eleven in / out flags).
+function scaleIv(c){ const x=c.custom;
+  if(x&&x.length&&typeof x[0]==="boolean") return [0,...x.map((v,i)=>v?i+1:-1).filter(v=>v>0)];
+  return x&&x.length?x:(SCALES[c.preset]||SCALES[0])[1]; }
+const NOTE_OCT0=36;   // the bottom-left pad at octave 0, transposition 0 (found on the hardware; 48 was a guess)
+const noteBase=c=>NOTE_OCT0+12*c.oct+c.trans;
 const seqLike=w=>!(w>=2&&w<=5);
 /* The 8 × 8 notes of Note mode for a configuration: [{n, root, in}] by pad id (0 top left), null where nothing plays.
    Chromatic: rows `width` semitones apart (Sequential: 8). Scale: only the scale's notes, rows `width` scale steps
@@ -1227,10 +1391,12 @@ const PAL=("000000 1e1e1e 7f7f7f ffffff ff4c4c ff0000 590000 190000 ffbd6c ff540
   "1e1e30 dcff6b 80ffbd 9a99ff 8e66ff 404040 757575 e0ffff a00000 350000 1ad000 074200 b9b000 3f3100 b35f00 4b1502").split(" ");
 // On screen a dim LED colour is lifted a little, so it still reads as a colour on a dark page.
 function rgb(i){ const h=PAL[i&127]; return [0,2,4].map(k=>parseInt(h.slice(k,k+2),16)); }
-function disp(i){ if(!i) return "#1b1d20"; return "rgb("+rgb(i).map(c=>Math.round(34+c*0.87)).join(",")+")"; }
+function disp(i){ if(!i) return "#1b1d20"; return "rgb("+rgb(i).map(c=>Math.min(255,Math.round(34+c*0.87))).join(",")+")"; }
 function inkOn(i){ if(!i) return "#6b7078"; const [r,g,b]=rgb(i); return 0.3*r+0.59*g+0.11*b>150?"#141414":"#f2f2f2"; }
 const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const noteName=n=>NN[n%12]+(Math.floor(n/12)-1);   // 60 = C4, as on the MPC (Components and Ableton say C3)
+// Note names: 60 = C4 as on the MPC (default), or 60 = C3 as Novation and Ableton (setting "Note names: 60 = C3").
+const octShift=()=>S.c3names?-1:0, MIDC=()=>S.c3names?"60 = C3":"60 = C4";
+const noteName=n=>NN[n%12]+(Math.floor(n/12)-1+octShift());
 const chText=v=>v.glob?"GLB":"CH"+z2(v.ch);   // GLB: the Launchpad's global channel
 function caption(v){ if(!v.type) return "off"; const ch="·"+chText(v);
   return (v.type===1?noteName(v.num):v.type===2?"CC"+z2(v.num):v.type===3?"PC"+z2(v.num):"type "+v.type)+ch; }
@@ -1439,7 +1605,7 @@ function renderTools(){
   for(const k in STARTERS) if(k!=="off") $("iStart").add(new Option(STARTERS[k].name,k));
   $("iStart").onchange=async e=>{ const k=e.target.value; e.target.value=""; if(!k) return; const ch=mainCh(p); let opts;
     if(STARTERS[k].ask){ opts=await askScale(); if(!opts) return; }
-    snap(p); applyStarter(p,k,ch,opts); sel=0; multi=[]; touch(); renderDevice(); renderInsp();
+    snap(p); applyStarter(p,k,ch,opts); blocksOf.delete(p); sel=0; multi=[]; touch(); renderDevice(); renderInsp();
     say("Custom "+(cur+1)+" is now “"+STARTERS[k].name+"”"+(opts?" in "+NN[opts.root]+" "+SCALES[opts.scale][0].toLowerCase():"")+" on channel "+(ch+1)+". Ctrl+Z undoes it; Send mode to LPX puts it on the Launchpad X."); };
   const m=mainCh(p)+1;
   $("chHost").replaceWith(chChip(m,(c,wh)=>{ snapWheel(p,wh); for(const t of p.toks) if(t.t==="ctl"&&t.p.length) setChannel(t,c); touch(); renderSurface(); renderInsp(); say("Every pad and fader in this mode now sends on channel "+c+"."); },
@@ -1447,7 +1613,7 @@ function renderTools(){
   $("bRevert").onclick=()=>{ snap(p); restoreBytes(p,p.orig); p.dirty=false; render(); say("Mode restored to how it was when it was opened or last saved. Ctrl+Z goes back to your edits."); };
   const mv=d=>{ const j=cur+d; if(j<0||j>=pages.length) return; [pages[cur],pages[j]]=[pages[j],pages[cur]]; [hwShift[cur],hwShift[j]]=[hwShift[j],hwShift[cur]]; pages[cur].dirty=pages[j].dirty=true; cur=j; render(); say("Mode moved to Custom "+(j+1)+". Saved file names and Launchpad slots follow this number."); };
   $("bUp").onclick=()=>mv(-1); $("bDown").onclick=()=>mv(1);
-  $("bClr").onclick=()=>{ snap(p); applyStarter(p,"off",0); p.dirty=true; sel=0; multi=[]; render(); say("Custom "+(cur+1)+" cleared: every pad and fader is Off. Ctrl+Z undoes it; Send mode to LPX clears it on the Launchpad X too."); };
+  $("bClr").onclick=()=>{ snap(p); applyStarter(p,"off",0); blocksOf.delete(p); p.dirty=true; sel=0; multi=[]; render(); say("Custom "+(cur+1)+" cleared: every pad and fader is Off. Ctrl+Z undoes it; Send mode to LPX clears it on the Launchpad X too."); };
 }
 // The Scale grid starter asks for its root, scale and what to do with the notes outside the scale.
 let lastScale={root:0,scale:0,out:"dim"};
@@ -1489,11 +1655,12 @@ function renderSurface(){
       e.innerHTML='<span class="nm"></span>'; e.firstChild.textContent=noteName(x.n); e.title=noteName(x.n)+" (note "+x.n+")"+(x.root?" · root":x.in?" · in the scale":" · not in the scale")+" · pad "+padNo(id);
       if(held[e.dataset.key]) e.classList.add("hit"); g.append(e); } }
   else {
-    const p=pg(), cov=covered(p), vert=vertical(p);
+    const p=pg(), cov=covered(p), vert=vertical(p), ac=activeColour(p);
+    if(ac){ g.classList.add("oncol"); g.style.setProperty("--on",disp(ac)); g.style.setProperty("--onink",inkOn(ac)); }
     for(let id=0;id<PADS;id++) if(cov[id]==null) g.append(padEl(p,id));
     for(const i of activeFaders(p)) g.append(faderEl(p,i,vert));
   }
-  dv.replaceChildren(g);
+  dv.replaceChildren(g); renderGridbar();
   const sh=shiftNow(), sn=$("surfnote");
   sn.textContent=onNote?(NM.scale?"Scale mode":"Chromatic mode")+", "+NN[((NM.trans%12)+12)%12]+" "+(NM.custom?"custom scale":SCALES[NM.preset][0].toLowerCase())+", "+(seqLike(NM.width)?"sequential":NM.width+" fingers")+", channel "+(NM.ch+1)+(nmRead?" (as read from the Launchpad)":" (not read from the Launchpad yet)")+". Up / Down / Left / Right move it, as on the Launchpad."
     :"Click a pad to edit it; Shift-click or drag to select several. Colours are a preview of the Novation palette. A white dot: the CC has a known target.";
@@ -1504,7 +1671,7 @@ function navPress(t){ const d=NAV[t];
   if(onNote){ const c={...NM};
     if(Math.abs(d)===12) c.oct=Math.max(-4,Math.min(5,c.oct+Math.sign(d))); else c.trans=Math.max(-12,Math.min(12,c.trans+d));
     if(c.oct===NM.oct&&c.trans===NM.trans){ say("Note mode can’t go further "+(d>0?"up":"down")+"."); return; }
-    NM=c; sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); renderInsp(); say("Note mode: "+noteName(Math.max(0,noteBase(NM)))+" at the bottom left (octave "+(NM.oct>0?"+":"")+NM.oct+", transposition "+(NM.trans>0?"+":"")+NM.trans+")"+(dev.out?", sent to the Launchpad.":".")); return; }
+    NM=c; nmEdited(); sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); renderInsp(); say("Note mode: "+noteName(Math.max(0,noteBase(NM)))+" at the bottom left (octave "+(NM.oct>0?"+":"")+NM.oct+", transposition "+(NM.trans>0?"+":"")+NM.trans+")"+(dev.out?", sent to the Launchpad.":".")); return; }
   const p=pg(); if(!navAllowed()[t]) return; if(!noteRange(p)){ say("This mode has no note pads to transpose.",true); return; }
   const tmp=parseSyx(emitSyx(p)), k=transposeNotes(tmp,d);
   if(!k){ say("The notes can’t go further "+(d>0?"up":"down")+": "+(d>0?"127":"0")+" is the limit."); return; }
@@ -1516,10 +1683,29 @@ function navPress(t){ const d=NAV[t];
 // so a few presses in a row are one send).
 function liveSlot(){ return !onNote&&dev.inp&&dev.out&&cur<nSlots()&&dev.layout===slotLayout(cur+1)?cur+1:0; }
 let followSendTimer=0;
-function queueFollowSend(){ clearTimeout(followSendTimer); followSendTimer=setTimeout(()=>{ const s=liveSlot(); if(!s||busy){ if(s) queueFollowSend(); return; }
-  const p=pages[s-1]; guard(async()=>{ const w=await writeSlot(s,p); if(!w.skipped) say("Custom "+s+" on the Launchpad now plays the transposed notes"+(w.reply?" (it answered "+hex(w.reply.slice(6,Math.min(w.reply.length-1,12)))+")":"")+"."); }); },600); }
+function queueFollowSend(what="plays the transposed notes"){ clearTimeout(followSendTimer); followSendTimer=setTimeout(()=>{ const s=liveSlot(); if(!s||busy){ if(s) queueFollowSend(what); return; }
+  const p=pages[s-1]; guard(async()=>{ const w=await writeSlot(s,p); if(!w.skipped) say("Custom "+s+" on the Launchpad now "+what+(w.reply?" (it answered "+hex(w.reply.slice(6,Math.min(w.reply.length-1,12)))+")":"")+"."); }); },600); }
 $("device").addEventListener("click",e=>{ const b=e.target.closest("[data-nav]"); if(b) navPress(b.dataset.nav); });
 // The hover text of a control: set in place (the tooltip card reads data-tip), and refreshed if its card is open.
+// Below the grid: the mode's On colour (pressed colour, settings pairs 00 / 01), one per Custom mode, as in Components.
+function renderGridbar(){ const g=$("gridbar"); g.replaceChildren(); g.hidden=onNote; if(onNote) return;
+  const p=pg(), ac=activeColour(p), b=document.createElement("button"); b.type="button"; b.id="bOnCol"; b.className="oncolb"; b.dataset.colpop="1";
+  b.title="On colour (whole mode): the colour every pad of this Custom mode shows while you press it, or while it is toggled on. A Launchpad X mode has one (settings pairs 00 and 01). Off (0): the pads don’t light when played.";
+  b.innerHTML='<span class="sw"></span><span>On colour</span><span class="v"></span>'; const sw=b.querySelector(".sw"); sw.style.background=disp(ac); sw.classList.toggle("off",!ac); b.querySelector(".v").textContent=ac?String(ac):"off";
+  b.onclick=()=>colPop(b,ac,v=>{ snap(p); setActiveColour(p,v); touch(); renderSurface(); const live=liveSlot();
+    if(live&&v) queueFollowSend("lights pressed pads in colour "+v);
+    say(v?"While pressed, every pad of Custom "+(cur+1)+" now shows colour "+v+"."+(live?" The Launchpad gets it in a moment.":" Send mode to LPX puts it on the Launchpad.")+" Ctrl+Z undoes it.":"On colour off: the Launchpad won’t light the pads of Custom "+(cur+1)+" when you play them (lpx64 sets it back to 21 the next time it opens the mode).",!v); },"On colour (whole mode)","The colour pads show while pressed");
+  g.appendChild(b);
+  // The On colour shows on the Launchpad only with its Internal LED feedback on (0Ah): say so, with a one-click fix.
+  if(dev.out&&hwRead&&!HW.fbInt){ const w=document.createElement("button"); w.type="button"; w.id="bFbFix"; w.className="fbfix";
+    w.title="The Launchpad X reports Internal LED feedback off: then its pads don’t light when pressed, whatever the On colour. Click to turn it on (setting 0Ah; also in the gear panel under LED feedback)."; w.innerHTML=icon("alert")+"Pads don’t light: turn on";
+    w.onclick=()=>{ HW.fbInt=true; sendHw("fb","Internal LED feedback on: the Launchpad now lights pressed pads in the On colour."); renderGridbar(); if(setOpen) renderSettings(); }; g.appendChild(w); }
+  // the Launchpad's arrow buttons in this mode (pairs 07 and 04): also whole-mode settings, so they live here too
+  const ar=modeArrows(p);
+  for(const [k,text,tip] of [["oct","Up / Down: octaves","Settings pair 07 of the mode (64h on, 00h off, as ncc writes it): on the Launchpad, Up and Down move this mode’s notes by an octave."],["semi","Left / Right: semitones","Settings pair 04 (42h on, 40h off): on the Launchpad, Left and Right move this mode’s notes by a semitone."]]){
+    const l=document.createElement("label"); l.className="arwchip"; l.title="Launchpad arrow buttons (whole mode). "+tip; const cb=document.createElement("input"); cb.type="checkbox"; cb.id=k==="oct"?"iArOct":"iArSemi"; cb.checked=ar[k]; l.append(cb,text); g.appendChild(l);
+    cb.onchange=()=>{ snap(p); setModeArrows(p,{[k]:cb.checked}); touch(); renderSurface(); const live=liveSlot(); if(live) queueFollowSend("has its arrow buttons set");
+      say("Launchpad arrow buttons in Custom "+(cur+1)+": "+text.toLowerCase()+" "+(cb.checked?"on":"off")+"."+(live?" The Launchpad gets it in a moment.":" Send mode to LPX puts it on the Launchpad.")+" Ctrl+Z undoes it."); }; } }
 function setTip(el,tip){ el.removeAttribute("title"); el.dataset.tip=tip; el.setAttribute("aria-label",tip.split("\n")[0]); if(tipFor===el&&tipEl.classList.contains("show")) tipEl.textContent=tip; }
 const liveAt={};
 const HIT_MS=600;
@@ -1574,6 +1760,10 @@ function applyFader(b,v,i,vert){
 // A value came in for "ch:num": update only the pads and faders that use it, where they are (no new surface, so a
 // fader sweep stays smooth and an open tooltip stays put). A pad's light goes out by itself HIT_MS later.
 const hitTimers={};
+// A pad let go on the Launchpad fades out on screen (1.2 s), unless another note is played: then it goes dark at once.
+function fadeKey(key){ for(const el of document.querySelectorAll('#lp .pad[data-key="'+key+'"]')){ if(el.classList.contains("hit")) continue;
+  el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); el.addEventListener("animationend",()=>el.classList.remove("fade"),{once:true}); } }
+function cutFades(){ for(const el of document.querySelectorAll("#lp .pad.fade")) el.classList.remove("fade"); }
 function liveUpdate(key){
   if(onNote){ for(const el of document.querySelectorAll('#lp [data-key="'+key+'"]')) el.classList.toggle("hit",!!held[key]); return; }
   const p=pg(), vert=vertical(p);
@@ -1618,11 +1808,28 @@ function liveNote(key,n,vel){
 function noteUp(key){ const v=liveVoices[key]; if(!v||!AC) return; delete liveVoices[key]; const t=AC.currentTime;
   v.amp.gain.cancelScheduledValues(t); v.amp.gain.setValueAtTime(Math.max(0.0001,v.amp.gain.value),t); v.amp.gain.setTargetAtTime(0.0001,t,0.12);
   for(const o of v.oscs) try{ o.stop(t+0.9); }catch(e){} }
-// A pad clicked in the editor: with the sound preview on, its note sounds and the pad flashes.
-let flashTimer=0;
-function preview(el,n){ if(!audioOn) return; playNotes([n]);
-  clearTimeout(flashTimer); for(const e of document.querySelectorAll("#lp .flash")) e.classList.remove("flash");
-  el.classList.add("flash"); flashTimer=setTimeout(()=>el.classList.remove("flash"),450); }
+// A pad clicked in the editor: with the sound preview on, its note sounds and the pad's outline lights while the
+// mouse button is down; let go, it fades out slowly. A click on another pad turns any fading outline off at once.
+/* A pad clicked in lpx64 while the Launchpad shows this Custom mode: the same pad lights there too. lpx64 sends the
+   pad's own message to the Launchpad with the On colour as velocity (a note pad: note on, a CC pad: that CC), and the
+   release when the mouse button comes up. The Launchpad shows it with its External LED feedback on (gear panel). GLB
+   pads go out on channel 1: the Launchpad's global channel can't be read (1 is its default). */
+function pressOnLpx(el){ const id=+el.dataset.id, p=pg(); if(isFader(id)||liveSlot()!==cur+1) return;
+  const v=view((findCtl(p,id)||{p:new Uint8Array(0)}).p); if(v.type!==1&&v.type!==2) return;
+  const ch=(v.glob?1:v.ch)-1, col=activeColour(p)||0x15, n=v.type===1?v.num+shiftNow():v.num; if(n<0||n>127) return;
+  const on=v.type===1?[0x90|ch,n,col]:[0xB0|ch,n,col], off=v.type===1?[0x80|ch,n,0]:[0xB0|ch,n,0];
+  if(!sendNow(on)) return;
+  const up=()=>{ removeEventListener("pointerup",up); removeEventListener("pointercancel",up); sendNow(off); };
+  addEventListener("pointerup",up); addEventListener("pointercancel",up);
+  if(!audioOn){ cutFlashes(); el.classList.add("flash"); const e=el, done=()=>{ removeEventListener("pointerup",done); removeEventListener("pointercancel",done);
+    const x=document.querySelector('#lp .pad[data-id="'+id+'"]')||e; x.classList.remove("flash"); void x.offsetWidth; x.classList.add("flashfade"); x.addEventListener("animationend",()=>x.classList.remove("flashfade"),{once:true}); };
+    addEventListener("pointerup",done); addEventListener("pointercancel",done); } }
+function cutFlashes(){ for(const e of document.querySelectorAll("#lp .flash,#lp .flashfade")) e.classList.remove("flash","flashfade"); }
+function preview(el,n){ if(!audioOn) return; playNotes([n]); cutFlashes(); el.classList.add("flash");
+  const id=el.dataset.id, up=()=>{ removeEventListener("pointerup",up); removeEventListener("pointercancel",up);
+    const e=document.querySelector('#lp .pad[data-id="'+id+'"]')||el; e.classList.remove("flash"); void e.offsetWidth; e.classList.add("flashfade");
+    e.addEventListener("animationend",()=>e.classList.remove("flashfade"),{once:true}); };
+  addEventListener("pointerup",up); addEventListener("pointercancel",up); }
 
 /* ---- selecting: click one, Shift-click to add or remove, drag for a rectangle of pads ---- */
 function selIds(){ return multi.length?multi:[sel]; }
@@ -1635,6 +1842,7 @@ function placeCursor(id){
 }
 function pick(id,add){
   const now=selIds(); placeCursor(id);
+  panel="edit";
   if(!add){ multi=[]; sel=id; anchor=id; }
   else if(isFader(id)!==isFader(now[0])){ multi=[]; sel=id; say("Shift-click selects several pads, or several faders, not both."); }
   else if(now.includes(id)){ if(now.length>1){ const r=now.filter(x=>x!==id); sel=r[r.length-1]; multi=r.length>1?r:[]; } }
@@ -1644,12 +1852,15 @@ function pick(id,add){
 let drag=null;
 function rectSel(a,b){ const r0=Math.min(a>>3,b>>3), r1=Math.max(a>>3,b>>3), c0=Math.min(a&7,b&7), c1=Math.max(a&7,b&7), cov=covered(pg()), out=[];
   for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){ const id=r*8+c; if(cov[id]==null) out.push(id); } return out; }
-$("device").addEventListener("pointerdown",e=>{ if(e.button!==0) return; const el=e.target.closest(".pad,.fstrip"); if(!el) return; const id=+el.dataset.id;
+$("device").addEventListener("pointerdown",e=>{ if(e.button!==0) return;
+  if(placing&&!onNote){ const c=cellAt(e); if(c){ e.preventDefault(); placeAt(placing,c); } return; }
+  const el=e.target.closest(".pad,.fstrip"); if(!el) return; const id=+el.dataset.id;
   if(el.dataset.n!=null) preview(el,+el.dataset.n);
+  if(!onNote) pressOnLpx(el);
   if(onNote) return;
   if(e.shiftKey){ pick(id,true); return; } pick(id,false); if(!isFader(id)) drag={from:id,last:id}; });
 $("device").addEventListener("pointerover",e=>{ if(!drag||!(e.buttons&1)) return; const el=e.target.closest(".pad"); if(!el) return; const id=+el.dataset.id; if(id===drag.last) return;
-  drag.last=id; const ids=rectSel(drag.from,id); multi=ids.length>1?ids:[]; sel=id; placeCursor(id); markSel(); renderInsp(); });
+  drag.last=id; panel="edit"; const ids=rectSel(drag.from,id); multi=ids.length>1?ids:[]; sel=id; placeCursor(id); markSel(); renderInsp(); });
 document.addEventListener("pointerup",()=>{ drag=null; });
 function renderDevice(){ renderTools(); renderSurface(); }
 
@@ -1659,7 +1870,7 @@ function renderDevice(){ renderTools(); renderSurface(); }
 let clip=null;   // {fader, p: the record's bytes, what}
 function arrowMove(dr,dc,extend){
   const cov=covered(pg()), nx=navStep(cov,cursor.r,cursor.c,dr,dc); if(!nx) return;
-  cursor={r:nx.r,c:nx.c};
+  cursor={r:nx.r,c:nx.c}; panel="edit";
   if(extend&&!isFader(nx.id)&&!isFader(anchor)){ const ids=rectSel(anchor,nx.id); multi=ids.length>1?ids:[]; sel=nx.id; }
   else { multi=[]; sel=nx.id; if(!extend) anchor=nx.id; }
   markSel(); renderInsp(); const el=$("c"+sel); if(el) el.scrollIntoView({block:"nearest"});
@@ -1684,6 +1895,8 @@ function offSel(){
   touch(); renderSurface(); renderInsp(); say((ids.length>1?ids.length+(isFader(ids[0])?" faders":" pads"):isFader(ids[0])?"Fader "+(ids[0]-PADS+1):"Pad "+padNo(ids[0]))+" set to Off. Ctrl+Z undoes it.");
 }
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&colPopEl){ closeColPop(); return; }
+  if(e.key==="Escape"&&placing){ setPlacing(null); return; }
   if(onNote||e.altKey||$("dlg").open) return;
   const t=e.target; if(t&&(t.closest&&t.closest("input,select,textarea,#settings")||t.isContentEditable)) return;
   const mod=e.ctrlKey||e.metaKey, k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -1702,6 +1915,9 @@ function numIn(v,min,max){ const n=document.createElement("input"); n.type="numb
 // A colour picker: the number, the colours this mode already uses, then the 128-colour palette.
 // now: the current colour (null = mixed); set(v) stores a colour.
 let replaceAll=false;   // "All pads with this colour": a new colour goes to every pad of the mode that has the old one
+let palAll=false;       // the picker shows all 128 colours (else the quick colours)
+// Quick colours: Off and white, then each colour family of the Novation palette, bright and light.
+const QUICK=[0,5,9,13,17,21,25,29,33,37,41,45,49,53,57,3,4,8,12,16,20,24,28,32,36,40,44,48,52,56];
 function palette(host,now,set,labelText,tip,replace){
   const f=document.createElement("div"); f.className="f"; const k=document.createElement("span"); k.className="k"; k.textContent=labelText; if(tip) k.title=tip; f.appendChild(k);
   const row=document.createElement("div"); row.className="colrow"; const sw=document.createElement("span"); sw.className="now"; sw.style.background=now==null?"repeating-linear-gradient(45deg,#666 0 3px,#333 3px 6px)":disp(now);
@@ -1716,15 +1932,31 @@ function palette(host,now,set,labelText,tip,replace){
   if(used.length){ const u=document.createElement("div"); u.className="used"; const l=document.createElement("span"); l.className="k"; l.textContent="Used in this mode"; l.title="Every colour the pads and faders of this mode use now. Click one to use it here too."; u.appendChild(l);
     for(const i of used) u.appendChild(one(i));
     if(replace){ const l2=document.createElement("label"); l2.className="rep"; l2.title="On: the colour you pick next goes to every pad and fader of this mode that has the selected one’s colour now (all root notes, a whole drum bank …), as one Ctrl+Z step.";
-      const cb=document.createElement("input"); cb.type="checkbox"; cb.id="iRepAll"; cb.checked=replaceAll; cb.onchange=()=>{ replaceAll=cb.checked; }; l2.append(cb,"All with this colour"); u.appendChild(l2); }
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.id="iRepAll"; cb.checked=replaceAll; cb.onchange=()=>{ replaceAll=cb.checked; }; l2.append(cb,"Apply to all pads with this colour"); u.appendChild(l2); }
     f.appendChild(u); }
-  // 0–63 as 16 colour families × 4 brightnesses, then 64–127 in order
-  const g=document.createElement("div"); g.className="pal";
-  for(let lv=0;lv<4;lv++) for(let fam=0;fam<16;fam++) g.appendChild(one(fam*4+lv));
-  const gap=document.createElement("span"); gap.className="gap"; g.appendChild(gap);
-  for(let i=64;i<128;i++) g.appendChild(one(i));
-  f.appendChild(g); host.appendChild(f);
+  // Quick colours, or all 128: 0–63 as 16 colour families × 4 brightnesses, then 64–127 in order
+  const g=document.createElement("div"), tg=document.createElement("button");
+  const fill=()=>{ g.replaceChildren();
+    if(palAll){ g.className="pal"; for(let lv=0;lv<4;lv++) for(let fam=0;fam<16;fam++) g.appendChild(one(fam*4+lv));
+      const gap=document.createElement("span"); gap.className="gap"; g.appendChild(gap); for(let i=64;i<128;i++) g.appendChild(one(i)); }
+    else { g.className="qpal"; for(const i of QUICK){ const b=one(i); if(!i){ b.classList.add("off"); b.title="0: Off (unlit)"; b.setAttribute("aria-label","Off"); } g.appendChild(b); } }
+    tg.textContent=palAll?"Quick colours":"All 128 colours"; tg.setAttribute("aria-pressed",String(palAll)); };
+  tg.type="button"; tg.className="paltog"; tg.title="Switch between the quick colours and all 128 colours of the Launchpad’s palette";
+  tg.onclick=()=>{ palAll=!palAll; fill(); if(colPopEl) placeColPop(); };
+  fill(); f.append(g,tg); host.appendChild(f);
 }
+// A colour picker in a popover under `anchor` (the On colour and block colours): picking a colour closes it.
+let colPopEl=null;
+function closeColPop(){ if(colPopEl){ colPopEl.remove(); colPopEl=null; } }
+function placeColPop(){ const d=colPopEl; if(!d) return; const r=d.anchor.getBoundingClientRect(), w=d.offsetWidth, h=d.offsetHeight;
+  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; d.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-h-6):r.bottom+6)+"px"; }
+function colPop(anchor,now,set,label,tip,replace){
+  const again=colPopEl&&colPopEl.anchorId===anchor.id; closeColPop(); if(again) return;
+  const d=document.createElement("div"); d.className="colpop"; d.id="colPop"; d.setAttribute("role","dialog"); d.setAttribute("aria-label",label); d.anchor=anchor; d.anchorId=anchor.id;
+  palette(d,now,v=>{ closeColPop(); set(v); },label,tip,replace&&(v=>{ closeColPop(); replace(v); }));
+  document.body.appendChild(d); colPopEl=d; placeColPop(); }
+document.addEventListener("pointerdown",e=>{ if(colPopEl&&!colPopEl.contains(e.target)&&!(e.target.closest&&e.target.closest("[data-colpop]"))) closeColPop(); },true);
+addEventListener("resize",()=>closeColPop());
 function usedColours(p){ const s=new Set(); for(const t of p.toks) if(t.t==="ctl"&&t.p.length&&t.p[1]) s.add(t.p[1]); return [...s].sort((a,b)=>a-b); }
 // Fill sequential: give 2+ selected Note or CC pads rising (or falling) numbers in one go.
 function fillBox(a,p,ids,T){
@@ -1732,7 +1964,7 @@ function fillBox(a,p,ids,T){
   const k=document.createElement("span"); k.className="k"; k.textContent="Fill sequential ("+(T===1?"note":"CC")+" numbers)"; k.title="Numbers the selected pads in order: Start, Start + Step, Start + 2 × Step … Numbers stop at 0 and 127."; box.appendChild(k);
   const three=document.createElement("div"); three.className="three"; box.appendChild(three);
   const first=seqOrder(ids,"lr-bu")[0], v0=view(ctl(p,first).p);
-  const st=field(three,"Start","iSeqStart",numIn(v0.num,0,127),T===1?"First note number (60 = C4)":"First CC number");
+  const st=field(three,"Start","iSeqStart",numIn(v0.num,0,127),T===1?"First note number ("+MIDC()+")":"First CC number");
   const sp=field(three,"Step","iSeqStep",numIn(1,-127,127),"Added for each next pad; negative counts down");
   const go=document.createElement("button"); go.type="button"; go.textContent="Apply"; go.id="bSeq"; three.appendChild(go);
   const dir=document.createElement("select"); for(const d in FILL_DIRS) dir.add(new Option(FILL_DIRS[d],d)); dir.value=fillDir; field(box,"Direction","iSeqDir",dir,"In which order the pads are numbered. 4×4 bank: as a drum rack, the bottom-left 4×4 block first, each block from its bottom-left pad.");
@@ -1743,10 +1975,125 @@ function fillBox(a,p,ids,T){
     const nums=vals.map(x=>x[1]), lo=Math.min(...nums), hi=Math.max(...nums), clipped=vals.some(([,n],i)=>n!==start+i*step);
     say("Filled "+vals.length+" pads "+FILL_DIRS[dir.value].replace(/^./,c=>c.toLowerCase())+": "+(T===1?"notes "+noteName(nums[0])+" ("+nums[0]+") to "+noteName(nums[nums.length-1])+" ("+nums[nums.length-1]+")":"CC "+nums[0]+" to "+nums[nums.length-1])+"."+(clipped?" Numbers past "+(hi>=127?"127":"0")+" were held at "+(hi>=127?"127":"0")+".":"")+" Ctrl+Z undoes it."); };
 }
-let fillDir="lr-bu", pressedOpen=false;
+let fillDir="lr-bu";
+/* ---- the side panel's two states: Widgets (a catalog, as in Novation Components) and Edit (the selection) ---- */
+let panel="widgets", placing=null, dragKey=null;
+const blocksOf=new WeakMap();   // mode → the widgets placed on it in this session: [{key, r, c, opts, ids}]
+function blocks(p){ let b=blocksOf.get(p); if(!b){ b=[]; blocksOf.set(p,b); } return b; }
+function showPanel(k){ if(k==="edit") setPlacing(null,true); panel=k; renderInsp(); }
+function inspTabs(a){
+  const t=document.createElement("div"); t.className="itabs"; t.setAttribute("role","tablist"); t.setAttribute("aria-label","Side panel");
+  for(const [k,l,tip] of [["widgets","Widgets","Blocks to place on the grid: faders, keyboards, a drum grid, single pads"],["edit","Edit","The selected pad(s) or fader(s)"]]){
+    const b=document.createElement("button"); b.type="button"; b.id=k==="widgets"?"tWidgets":"tEdit"; b.setAttribute("role","tab"); b.setAttribute("aria-selected",String(panel===k)); b.textContent=l; b.title=tip; b.onclick=()=>showPanel(k); t.appendChild(b); }
+  a.appendChild(t); }
+const WTIPS={vfader:"A fader over a whole column (8 pads): a CC from its minimum at the bottom to its maximum at the top.",
+  vfaderb:"A fader over a whole column with its rest in the middle (pan, detune …).",
+  hfader:"A fader over a whole row (8 pads): a CC from its minimum at the left to its maximum at the right.",
+  hfaderb:"A fader over a whole row with its rest in the middle.",
+  chrom:"Two rows as a piano: white keys on the bottom row, the black keys above them, from a C.",
+  scalekb:"16 notes of a scale over two rows (bottom row first), the roots in their own colour. Root and scale as last used; change them after placing.",
+  drum:"16 notes in a 4×4 block, from the bottom left to the top right (from C2 = 36, as an MPC pad bank).",
+  note:"One pad that plays one note.", cc:"One pad that sends a CC (the first number from 20 that this mode doesn’t use yet).", pc:"One pad that sends a program change."};
+function widgetIcon(key){ const W=WIDGETS[key], g=document.createElement("span"); g.className="wico"+(W.w*W.h===1?" one":""); g.setAttribute("aria-hidden","true");
+  g.style.gridTemplateColumns="repeat("+W.w+",auto)";
+  for(let y=0;y<W.h;y++) for(let x=0;x<W.w;x++){ const i=document.createElement("i");
+    if(W.fader){ const k=W.fader==="v"?7-y:x; i.className=W.bip?(k===3||k===4?"mid":"fad"):(k<5?"fad":"dark"); }
+    else if(key==="chrom"&&y===0) i.className=[0,3,7].includes(x)?"gap":"dark";
+    else if(key==="cc"||key==="pc") i.className=key;
+    g.appendChild(i); }
+  return g; }
+function renderWidgets(a){
+  const p=pg(), vert=vertical(p), fs=activeFaders(p);
+  const n=document.createElement("p"); n.className="note wintro"; n.textContent="Click a widget, then the pad where its top-left corner goes (or drag it onto the grid). It replaces only the pads it covers, as one Ctrl+Z step. Esc cancels. The starters above the grid fill all of it."; a.appendChild(n);
+  let list=null, group="";
+  for(const k in WIDGETS){ const W=WIDGETS[k];
+    if(W.group!==group){ group=W.group; const h=document.createElement("h3"); h.className="wgroup"; h.textContent=group; a.appendChild(h); list=document.createElement("div"); list.className="wlist"; a.appendChild(list); }
+    const b=document.createElement("button"); b.type="button"; b.className="widget"; b.dataset.w=k; b.draggable=true; b.setAttribute("aria-pressed",String(placing===k));
+    const clash=!!W.fader&&fs.length>0&&(W.fader==="v")!==vert; b.classList.toggle("clash",clash);
+    const nm=document.createElement("span"); nm.className="wn"; nm.textContent=W.name; const sz=document.createElement("span"); sz.className="wsz"; sz.textContent=W.w+"×"+W.h;
+    b.append(widgetIcon(k),nm,sz);
+    b.title=W.name+" ("+W.w+"×"+W.h+"): "+WTIPS[k]+(clash?"\nThis mode’s faders run "+(vert?"vertically":"horizontally")+", and a Launchpad X mode has one fader direction: remove them first.":"");
+    b.onclick=()=>setPlacing(placing===k?null:k);
+    b.ondragstart=e=>{ dragKey=k; e.dataTransfer.setData("text/plain","lpx64-widget:"+k); e.dataTransfer.effectAllowed="copy"; };
+    b.ondragend=()=>{ dragKey=null; hideFP(); };
+    list.appendChild(b); }
+}
+function setPlacing(k,quiet){ const was=placing; placing=k||null; document.body.classList.toggle("placing",!!placing);
+  for(const b of document.querySelectorAll(".widget")) b.setAttribute("aria-pressed",String(b.dataset.w===placing));
+  if(!placing){ hideFP(); if(was&&!quiet) say("Placing cancelled."); return; }
+  const W=WIDGETS[placing]; say("Placing "+W.name+" ("+W.w+"×"+W.h+"): click the pad where "+(W.fader?"its "+(W.fader==="v"?"column":"row")+" goes":"its top-left corner goes; it stays on the grid")+". Esc cancels."); }
+// The grid cell (row, column from the top left, 0–7) under the pointer, from the surface's geometry (9 equal columns, square rows).
+function cellAt(e){ const lp=$("lp"); if(!lp) return null; const r=lp.getBoundingClientRect(), gap=parseFloat(getComputedStyle(lp).columnGap)||6, cw=(r.width-8*gap)/9;
+  const c=Math.floor((e.clientX-r.left)/(cw+gap)), row=Math.floor((e.clientY-r.top)/(cw+gap))-1;
+  return c>=0&&c<8&&row>=0&&row<8?{r:row,c}:null; }
+function fpClash(key){ const W=WIDGETS[key], p=pg(); return !!W.fader&&activeFaders(p).length>0&&(W.fader==="v")!==vertical(p); }
+function showFP(key,cell){ const lp=$("lp"); if(!lp) return; let box=$("fpbox"); if(!cell||!key){ if(box) box.remove(); return; }
+  const fp=footprint(key,cell.r,cell.c), W=WIDGETS[key], clash=fpClash(key);
+  if(!box){ box=document.createElement("div"); box.id="fpbox"; box.className="fpbox"; box.setAttribute("aria-hidden","true"); lp.appendChild(box); }
+  box.style.gridRow=(fp.r+2)+" / span "+fp.h; box.style.gridColumn=(fp.c+1)+" / span "+fp.w; box.classList.toggle("clash",clash);
+  box.textContent=clash?"Faders run "+(vertical(pg())?"vertically":"horizontally")+" in this mode":W.w*W.h>1?W.name:""; }
+function hideFP(){ const b=$("fpbox"); if(b) b.remove(); }
+function placeAt(k,cell){ const p=pg(), W=WIDGETS[k];
+  const o={ch:mainCh(p)}; if(k==="scalekb"){ o.root=lastScale.root|0; o.scale=lastScale.scale|0; o.start=noteOf(o.root,3); }
+  const test=stampWidget(parseSyx(emitSyx(p)),k,cell.r,cell.c,o);
+  if(!test.ok){ const v=vertical(p); say("This mode’s faders run "+(v?"vertically":"horizontally")+", and a Launchpad X mode has one fader direction. Place a "+(v?"vertical":"horizontal")+" fader, or remove the "+(v?"vertical":"horizontal")+" faders first (select one, Remove).",true); return; }
+  snap(p); const r=stampWidget(p,k,cell.r,cell.c,o), fp=r.fp;
+  const live=r.ids.filter(id=>{ const t=findCtl(p,id); return t&&t.p.length; });
+  blocksOf.set(p,blocks(p).filter(b=>!b.ids.some(id=>fp.ids.includes(id))));
+  if(!W.fader&&live.length>1) blocks(p).push({key:k,r:fp.r,c:fp.c,opts:o,ids:live});
+  sel=live[live.length-1]??r.ids[0]; multi=live.length>1?live:[]; placeCursor(sel); anchor=sel;
+  setPlacing(null,true); panel="edit"; touch(); renderSurface(); renderInsp();
+  const nos=fp.ids.map(padNo), where=W.fader?(W.fader==="v"?"column "+(fp.c+1):"row "+(8-fp.r)):fp.ids.length>1?"pads "+Math.min(...nos)+" (bottom left) to "+Math.max(...nos)+" (top right)":"pad "+nos[0];
+  const v=W.fader?view(findCtl(p,r.ids[0]).p):null, nums=live.map(id=>view(findCtl(p,id).p)).filter(x=>x.type===1).map(x=>x.num);
+  say("Placed "+W.name+" on "+where+(v?" (CC "+v.num+")":nums.length>1?": "+noteName(Math.min(...nums))+" to "+noteName(Math.max(...nums)):"")+"."+(r.removed.length?" Fader"+(r.removed.length>1?"s ":" ")+r.removed.map(i=>i+1).join(", ")+" were in the way and are removed.":"")+" Adjust it in the side panel; Ctrl+Z undoes it."); }
+$("device").addEventListener("pointermove",e=>{ if(placing&&!onNote) showFP(placing,cellAt(e)); });
+$("device").addEventListener("pointerleave",()=>{ if(placing) hideFP(); });
+$("device").addEventListener("dragover",e=>{ if(!dragKey||onNote) return; e.preventDefault(); e.dataTransfer.dropEffect="copy"; showFP(dragKey,cellAt(e)); });
+$("device").addEventListener("dragleave",e=>{ if(dragKey&&!(e.relatedTarget&&$("device").contains(e.relatedTarget))) hideFP(); });
+$("device").addEventListener("drop",e=>{ if(!dragKey) return; e.preventDefault(); e.stopPropagation(); const k=dragKey, c=cellAt(e); dragKey=null; hideFP(); if(c&&!onNote) placeAt(k,c); });
+// Note + octave side by side (60 = C4), with the MIDI number beside them. n null = mixed; set(pc|null, oct|null).
+function noteInput(n,set,idp){
+  const w=document.createElement("span"); w.className="nsel"; const s=n==null?null:splitNote(n);
+  const nm=document.createElement("select"); nm.id=idp+"Name"; NN.forEach((x,i)=>nm.add(new Option(x,i))); nm.setAttribute("aria-label","Note");
+  const oc=document.createElement("select"); oc.id=idp+"Oct"; for(let o=OCT_LO;o<=OCT_HI;o++) oc.add(new Option(String(o+octShift()),o)); oc.setAttribute("aria-label","Octave");
+  if(s){ nm.value=s.pc; oc.value=s.oct; } else { nm.add(new Option("—",""),0); oc.add(new Option("—",""),0); nm.value=""; oc.value=""; }
+  const num=document.createElement("span"); num.className="nnum"; num.textContent=n==null?"":String(n); num.title="MIDI note number";
+  nm.title="Note name"; oc.title="Octave ("+MIDC()+")";
+  nm.onchange=()=>{ if(nm.value!=="") set(+nm.value,null); }; oc.onchange=()=>{ if(oc.value!=="") set(null,+oc.value); };
+  w.append(nm,oc,num); return w; }
+// Controls for a whole widget block (selected as placed): start note or root and scale, and its colours, re-laid in one step.
+function blockBox(a,p,b){
+  const W=WIDGETS[b.key], o={...W.def,...b.opts}, box=document.createElement("div"); box.className="block"; a.appendChild(box);
+  const k=document.createElement("span"); k.className="k"; k.textContent=W.name+" · whole block"; k.title="These re-lay the whole block as placed. Channel, behaviour and aftertouch below apply to every pad of it."; box.appendChild(k);
+  const row=document.createElement("div"); row.className="mrow"; box.appendChild(row);
+  const mf=(label,el,tip)=>{ const d=document.createElement("div"); d.className="mf"; const sp=document.createElement("span"); sp.textContent=label; if(tip) d.title=tip; d.append(sp,el); row.appendChild(d); return el; };
+  const restamp=(ch,msg)=>{ snap(p); const first=findCtl(p,b.ids[0]), keep=first&&first.p.length?first.p.slice():null;
+    Object.assign(b.opts,ch); const r=stampWidget(p,b.key,b.r,b.c,b.opts);
+    const live=r.ids.filter(id=>findCtl(p,id).p.length);
+    if(keep) for(const id of live){ const t=findCtl(p,id); for(const i of [3,4,6]) if(keep[i]!=null) setB(t,i,keep[i]); }
+    b.ids=live; multi=live.length>1?live:[]; sel=live[live.length-1]; touch(); renderSurface(); renderInsp(); say(msg+" Ctrl+Z undoes it."); };
+  if(b.key==="scalekb"){
+    const rt=document.createElement("select"); rt.id="iBlkRoot"; NN.forEach((x,i)=>rt.add(new Option(x,i))); rt.value=o.root;
+    const sc=document.createElement("select"); sc.id="iBlkScale"; SCALES.forEach(([n],i)=>sc.add(new Option(n,i))); sc.value=o.scale; sc.style.maxWidth="150px";
+    const oc=document.createElement("select"); oc.id="iBlkOct"; for(let x=OCT_LO;x<=8;x++) oc.add(new Option(String(x+octShift()),x)); oc.value=splitNote(o.start).oct;
+    mf("Root",rt,"The root note: it starts the block and has the root colour"); mf("Scale",sc); mf("Octave",oc,"The octave of the first note ("+MIDC()+")");
+    const go=()=>{ const root=+rt.value, sci=+sc.value; lastScale={...lastScale,root,scale:sci}; restamp({root,scale:sci,start:noteOf(root,+oc.value)},"The scale keyboard now plays "+NN[root]+" "+SCALES[sci][0].toLowerCase()+" from "+noteName(noteOf(root,+oc.value))+"."); };
+    rt.onchange=go; sc.onchange=go; oc.onchange=go; }
+  else if(b.key==="chrom"){ const oc=document.createElement("select"); oc.id="iBlkOct"; for(let x=OCT_LO;x<=8;x++) oc.add(new Option("C"+(x+octShift()),x)); oc.value=splitNote(o.start).oct;
+    mf("Starts on",oc,"The C at the bottom left of the keyboard ("+MIDC()+")"); oc.onchange=()=>restamp({start:noteOf(0,+oc.value)},"The keyboard now starts on "+noteName(noteOf(0,+oc.value))+"."); }
+  else mf("Start note",noteInput(o.start,(pc,oc)=>{ const s=splitNote(o.start), n=noteOf(pc??s.pc,oc??s.oct); restamp({start:n},"The "+W.name.toLowerCase()+" now starts on "+noteName(n)+" ("+n+")."); },"iBlk"),"The note of the bottom-left pad; the others count up from it");
+  const cols=document.createElement("div"); cols.className="bcols"; box.appendChild(cols);
+  const cb=(id,label,key,tip)=>{ const v=o[key], x=document.createElement("button"); x.type="button"; x.id=id; x.dataset.colpop="1"; x.title=tip; x.innerHTML='<span class="sw"></span>'; x.firstChild.style.background=disp(v); x.append(label+" "+v);
+    x.onclick=()=>colPop(x,v,c=>restamp({[key]:c},label+" of the "+W.name.toLowerCase()+": colour "+c+"."),label,tip); cols.appendChild(x); };
+  cb("iBlkCol",b.key==="chrom"?"White keys":"Pad colour","col","The colour of the block’s pads");
+  if(b.key==="chrom") cb("iBlkSharp","Black keys","sharpCol","The colour of the black keys");
+  if(b.key==="chrom"||b.key==="scalekb") cb("iBlkRootCol","Root colour","rootCol",b.key==="chrom"?"The colour of the C keys":"The colour of the root notes");
+}
 function renderInsp(){
   const a=$("insp"); a.innerHTML=""; a.classList.toggle("ro",onNote);
-  if(onNote){ renderNoteInsp(a); return; }
+  if(onNote){ if(placing) setPlacing(null,true); renderNoteInsp(a); return; }
+  inspTabs(a);
+  if(panel==="widgets"){ renderWidgets(a); return; }
   const p=pg(), cov=covered(p), vert=vertical(p);
   let ids=selIds().filter(id=>isFader(id)?activeFaders(p).includes(id-PADS):cov[id]==null);
   if(!ids.length){ sel=[...Array(PADS).keys()].find(id=>cov[id]==null)??PADS+activeFaders(p)[0]; multi=[]; ids=[sel]; }
@@ -1754,7 +2101,11 @@ function renderInsp(){
   const MIX={}, same=f=>{ const x=f(vs[0]); return vs.every(w=>f(w)===x)?x:MIX; };
   const h=document.createElement("h2");
   h.textContent=one?(fad?"Fader "+(id0-PADS+1)+" · "+(vert?"column "+(id0-PADS+1):"row "+(8-(id0-PADS))):"Pad "+padNo(id0)+" · row "+(8-(id0>>3))+", column "+((id0&7)+1)):ids.length+(fad?" faders":" pads")+" selected";
-  a.appendChild(h);
+  const hd=document.createElement("div"); hd.className="ehead"; hd.appendChild(h);
+  const xb=document.createElement("button"); xb.type="button"; xb.className="ico"; xb.id="bInspClose"; xb.title="Close: back to the widgets"; xb.setAttribute("aria-label","Close: back to the widgets"); xb.innerHTML=icon("x"); xb.onclick=()=>showPanel("widgets"); hd.appendChild(xb);
+  a.appendChild(hd);
+  const blk=!fad&&ids.length>1?blocks(p).find(b=>b.ids.length===ids.length&&b.ids.every(id=>ids.includes(id))):null;
+  if(blk) blockBox(a,p,blk);
   const again=()=>{ touch(); renderSurface(); renderInsp(); }, clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x|0));
   const each=fn=>{ snap(p); ts.forEach((tt,i)=>fn(tt,ids[i])); again(); };
   const mixOpt=(s,val)=>{ if(val===MIX){ s.add(new Option("— mixed —",""),0); s.value=""; } else s.value=val; };
@@ -1775,10 +2126,10 @@ function renderInsp(){
     // compact: number, its note name and the channel chip on one row
     const row=document.createElement("div"); row.className="mrow"; a.appendChild(row);
     const mini=(label,id,el,tip)=>{ const l=document.createElement("label"); l.className="mf"; const sp=document.createElement("span"); sp.textContent=label; el.id=id; if(tip){ l.title=tip; } l.append(sp,el); row.appendChild(l); return el; };
-    const nm=mini(T===1?"Note":T===2?"CC":"Program","iNum",num(same(w=>w.num),0,127),T===1?"Note number: 60 is C3 (as in Components and Ableton)":T===3?"Program number 0–127 (stored twice in the record, as Components does)":"CC number 0–127");
-    nm.onchange=()=>{ if(nm.value!=="") each(tt=>{ setNum(tt,clamp(nm.value,0,127)); }); };
-    if(T===1){ const nn=document.createElement("span"); nn.className="nn"; const N=same(w=>w.num); nn.textContent=N===MIX?"":noteName(N); row.appendChild(nn);
-      nm.oninput=()=>{ nn.textContent=nm.value===""?"":noteName(clamp(nm.value,0,127)); }; }
+    if(T===1){ const N=same(w=>w.num), d=document.createElement("div"); d.className="mf"; d.title="Note and octave ("+MIDC()+"); the MIDI number is beside them. With several pads, changing the note keeps each pad’s octave, and the other way round.";
+      const sp=document.createElement("span"); sp.textContent="Note"; d.append(sp,noteInput(N===MIX?null:N,(pc,oc)=>each(tt=>{ const s=splitNote(view(tt.p).num); setNum(tt,noteOf(pc??s.pc,oc??s.oct)); }),"iNote")); row.appendChild(d); }
+    else { const nm=mini(T===2?"CC":"Program","iNum",num(same(w=>w.num),0,127),T===3?"Program number 0–127 (stored twice in the record, as Components does)":"CC number 0–127");
+      nm.onchange=()=>{ if(nm.value!=="") each(tt=>{ setNum(tt,clamp(nm.value,0,127)); }); }; }
     const CHV=same(w=>w.glob?"g":w.ch);
     const chHost=document.createElement("label"); chHost.className="mf"; chHost.innerHTML="<span>Channel</span>"; row.appendChild(chHost);
     chHost.appendChild(chChip(CHV===MIX?null:CHV,(c,wh)=>{ snapWheel(p,wh); ts.forEach(tt=>setChannel(tt,c)); touch(); renderSurface(); },"MIDI channel. Global: the channel set on the Launchpad itself (its settings). 1–16: always this channel.",true,"iCh"));
@@ -1797,14 +2148,6 @@ function renderInsp(){
     const C=same(w=>w.col);
     palette(a,C===MIX?null:C,v=>each(tt=>{ setB(tt,1,v); }),fad?"Fader colour":"Pad colour","The colour the pad shows while it is not pressed: a palette number 0–127 (0 = unlit).",
       v=>{ const from=[...new Set(vs.map(w=>w.col))]; snap(p); const n=replaceColour(p,from,v); again(); say(n?"Recoloured "+n+" pad"+(n>1?"s and faders":"")+" from colour "+from.join(", ")+" to "+v+" in Custom "+(cur+1)+". Ctrl+Z undoes it.":"Nothing to recolour: they already have colour "+v+"."); });
-    if(!fad){ const d=document.createElement("details"); d.className="oncol"; const sm=document.createElement("summary"); const ac=activeColour(p); sm.textContent="Colour when pressed (whole mode): "+ac;
-      sm.title="One colour for every pad of this mode while it is pressed or toggled on: settings pairs 00 and 01 of the mode (as Components and ncc write them)."; d.appendChild(sm);
-      d.open=pressedOpen; d.ontoggle=()=>{ pressedOpen=d.open; };
-      palette(d,ac,v=>{ snap(p); setActiveColour(p,v); touch(); renderInsp(); say(v?"While pressed, every pad of Custom "+(cur+1)+" now shows colour "+v+".":"Colour 0 is off: the Launchpad won’t light the pads of Custom "+(cur+1)+" when you play them (lpx64 sets it back to 21 the next time it opens the mode).",!v); },"Pressed colour for all pads"); a.appendChild(d);
-      const ar=modeArrows(p), ah=document.createElement("div"); ah.className="arw"; ah.textContent="Launchpad arrow buttons (whole mode)"; ah.title="What Up / Down / Left / Right on the Launchpad do while this Custom mode is shown. lpx64 follows them on the screen when the Launchpad reports them."; a.appendChild(ah);
-      for(const [k,text,tip] of [["oct","Up / Down shift octaves","Settings pair 07 of the mode (64h on, 00h off, as ncc writes it): on the Launchpad, Up and Down move this mode’s notes by an octave."],["semi","Left / Right transpose","Settings pair 04 (42h on, 40h off): on the Launchpad, Left and Right move this mode’s notes by a semitone."]]){
-        const l=document.createElement("label"); l.className="chk"; l.title=tip; const cb=document.createElement("input"); cb.type="checkbox"; cb.id=k==="oct"?"iArOct":"iArSemi"; cb.checked=ar[k]; l.append(cb," "+text); a.appendChild(l);
-        cb.onchange=()=>{ snap(p); setModeArrows(p,{[k]:cb.checked}); touch(); renderSurface(); say("Launchpad arrow buttons in Custom "+(cur+1)+": "+text.toLowerCase()+" "+(cb.checked?"on":"off")+". Send mode to LPX puts it on the Launchpad."); }; } }
   }
   // what the CC drives
   if(one&&vs[0].type===2){ const v=vs[0], f=document.createElement("div"); f.className="f"; const kk=document.createElement("span"); kk.className="k"; f.appendChild(kk);
@@ -1814,7 +2157,9 @@ function renderInsp(){
     else { const d=document.createElement("div"); d.textContent=!targetsFrom?"No MPC project is loaded.":"Nothing is assigned to CC "+v.num+" on channel "+v.ch+"."; f.appendChild(d); }
     a.appendChild(f); }
   if(one){ const t=ts[0], r=document.createElement("div"); r.className="f"; r.innerHTML='<span class="k" title="As in the .syx file: 40 + number of bytes, the pad or fader id (0–63 pads from the top left, 64–71 faders), then the bytes">Raw record</span><span class="raw"></span>'; r.querySelector(".raw").textContent=hex([0x40+t.p.length,t.id,...t.p]); a.appendChild(r); }
-  const n=document.createElement("p"); n.className="note"; n.textContent=(targetsFrom?"Targets and values come from "+targetsFrom+", as it was last saved. ":"")+"Pads are numbered 1 (bottom left) to 64 (top right); the round buttons are H1–H8 on top and V1–V8 on the right."; a.appendChild(n);
+  if(vs.some(w=>w.type)){ const rm=document.createElement("div"); rm.className="rmrow"; const rb=document.createElement("button"); rb.type="button"; rb.id="bRemove";
+    rb.title="Set the selected "+(fad?"fader(s)":"pad(s)")+" to Off: they send nothing and stay unlit (Delete or Backspace does the same). Ctrl+Z undoes it."; rb.innerHTML=icon("trash")+"Remove"; rb.onclick=offSel; rm.appendChild(rb); a.appendChild(rm); }
+  const n=document.createElement("p"); n.className="note"; n.textContent=(targetsFrom?"Targets and values come from "+targetsFrom+", as it was last saved. ":"")+"Pads are numbered 1 (bottom left) to 64 (top right); the round buttons are H1–H8 on top and V1–V8 on the right. The On colour and the Launchpad’s arrow buttons (whole mode) are below the grid."; a.appendChild(n);
 }
 // Turn the selected pads (or faders) into faders: one per column or row touched; the mode's direction follows.
 function makeFaders(p,ids,vert,bip){
@@ -1837,7 +2182,7 @@ function renderNoteInsp(a){
   const box=document.createElement("div"); box.className="nmset"; a.appendChild(box);
   const row=(label,el,tip)=>{ const l=document.createElement("label"); l.textContent=label; if(tip){ l.title=tip; el.title=tip; } const id="nm"+box.children.length; l.htmlFor=id; el.id=id; box.append(l,el); return el; };
   const sel=(items,v)=>{ const x=document.createElement("select"); for(const [t,val] of items) x.add(new Option(t,val)); x.value=String(v); return x; };
-  const put=(c,what,modeChanged)=>{ NM=c; if(modeChanged) sendNow(noteModeMsg(NM.scale)); sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); renderNoteInsp($("insp")); say("Note mode: "+what+(on?" (sent to the Launchpad).":"."),false); };
+  const put=(c,what,modeChanged)=>{ NM=c; nmEdited(); if(modeChanged) sendNow(noteModeMsg(NM.scale)); sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); renderNoteInsp($("insp")); say("Note mode: "+what+(on?" (sent to the Launchpad).":"."),false); };
   // chromatic or scale
   const seg=document.createElement("div"); seg.className="seg";
   for(const [t,v] of [["Chromatic",false],["Scale",true]]){ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.setAttribute("aria-pressed",NM.scale===v); b.onclick=()=>{ if(NM.scale!==v) put({...NM,scale:v},t.toLowerCase()+" layout",true); }; seg.appendChild(b); }
@@ -1845,8 +2190,8 @@ function renderNoteInsp(a){
   const ivs=[]; for(let t=-12;t<=12;t++) ivs.push([NN[((t%12)+12)%12]+" ("+(t>0?"+":"")+t+")",t]);
   const root=row("Root",sel(ivs,NM.trans),"The root of the scale, which is also the transposition (−12 to +12 semitones; Left / Right on the Launchpad).");
   root.onchange=()=>put({...NM,trans:+root.value},"root "+NN[((+root.value%12)+12)%12]);
-  const octs=[]; for(let o=-4;o<=5;o++) octs.push(["C"+(o+3)+" ("+(o>0?"+":"")+o+")",o]);
-  const oct=row("Octave",sel(octs,NM.oct),"The octave of the bottom-left pad (Up / Down on the Launchpad). 0 starts on note 48: C3 (the Programmer’s Reference, which names note 60 C3, calls it C2).");
+  const octs=[]; for(let o=Math.min(-4,NM.oct);o<=Math.max(5,NM.oct);o++) { const n=NOTE_OCT0+12*o; octs.push([(n<0?"below "+noteName(0):noteName(n))+" ("+(o>0?"+":"")+o+")",o]); }
+  const oct=row("Octave",sel(octs,NM.oct),"The octave of the bottom-left pad (Up / Down on the Launchpad). 0 starts on note "+NOTE_OCT0+" ("+noteName(NOTE_OCT0)+"), as the Launchpad X plays it. Note names follow the setting “Note names: 60 = C3” in the gear panel.");
   oct.onchange=()=>put({...NM,oct:+oct.value},"octave "+(+oct.value>0?"+":"")+oct.value);
   const sc=row("Scale",sel(SCALES.map(([n],i)=>[n,i]).concat(NM.custom?[["Custom scale (from the Launchpad)","c"]]:[]),NM.custom?"c":NM.preset),"One of the Launchpad’s 16 scales, in the order of its Scale Select pads.");
   sc.onchange=()=>{ if(sc.value==="c") return; put({...NM,preset:+sc.value,custom:null},SCALES[+sc.value][0]); };
@@ -1854,14 +2199,15 @@ function renderNoteInsp(a){
   const wd=row("Overlap",sel(ws,NM.width),"How rows overlap: the number of pads in a row that don’t repeat the row below (fingers). Sequential: one long line of notes (its value is a guess: 8).");
   wd.onchange=()=>put({...NM,width:+wd.value},"overlap "+wd.options[wd.selectedIndex].text.toLowerCase());
   const chh=document.createElement("span"); row("Channel",chh);
-  chh.replaceWith(Object.assign(chChip(NM.ch+1,(c,wh)=>{ NM={...NM,ch:c-1}; sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); if(!wh) renderNoteInsp($("insp")); say("Note mode sends on channel "+c+(on?" (sent to the Launchpad).":".")); },"The MIDI channel Note mode sends on.",false),{id:chh.id}));
+  chh.replaceWith(Object.assign(chChip(NM.ch+1,(c,wh)=>{ NM={...NM,ch:c-1}; nmEdited(); sendNow(noteCfgMsg(NM)); queueSession(); renderSurface(); if(!wh) renderNoteInsp($("insp")); say("Note mode sends on channel "+c+(on?" (sent to the Launchpad).":".")); },"The MIDI channel Note mode sends on.",false),{id:chh.id}));
   const acts=document.createElement("div"); acts.className="acts2"; a.appendChild(acts);
   const b=document.createElement("button"); b.type="button"; b.textContent="Read from the Launchpad"; b.disabled=!on||busy; b.title="Asks the Launchpad for its Note mode settings (15h and 16h) and shows them";
   b.onclick=()=>guard(async()=>{ const ok=await syncNoteMode(); say(ok?"Read Note mode from the Launchpad: "+$("surfnote").textContent.split(". Up")[0]+".":"The Launchpad didn’t answer the Note mode requests (15h, 16h).",!ok); }); acts.appendChild(b);
   const f=document.createElement("p"); f.className="note"; f.textContent=(nmRead?"Read from the Launchpad. ":"")+"With the sound preview on (the note button above the pads), click a pad to hear it. The scale order and the Sequential value are from Novation’s guides and still to be checked on the hardware."; a.appendChild(f);
 }
 // Read Note mode from the Launchpad; true when it answered.
-async function syncNoteMode(){ if(!(dev.inp&&dev.out)) return false; const inp=dev.inp, r=await readNoteMode(midi,inp,dev.out,NM); if(inp!==dev.inp||!r.cfg) return false;
+async function syncNoteMode(){ if(!(dev.inp&&dev.out)) return false; const inp=dev.inp, t0=Date.now(), r=await readNoteMode(midi,inp,dev.out,NM); if(inp!==dev.inp||!r.cfg) return false;
+  if(nmEditAt>=t0) return true;   // changed in lpx64 while the answer was on its way: that answer is old
   NM={...r.cfg,scale:r.scale==null?r.cfg.scale:r.scale}; nmRead=true; queueSession(); if(onNote){ renderSurface(); if(!document.activeElement||!document.activeElement.closest("#insp")) renderInsp(); } return true; }
 function render(){ renderPages(); renderDevice(); renderInsp(); devButtons(); if(setOpen) renderSettings(); }
 
@@ -2034,10 +2380,27 @@ async function readNoteMode(midi,inp,out,base){
   const scale=await ask(0x15,parseNoteMode), cfg=await ask(0x16,d=>parseNoteCfg(d,base));
   return {scale,cfg};
 }
+/* Following the Launchpad without giving up: the layout poll asks every 1.5 s; after `maxMiss` unanswered asks in a
+   row it backs off to one ask every `slow` ms, and goes back to normal at the first answer, at any MIDI from the
+   Launchpad, at any click or key in lpx64, and when the tab comes back (wake()). Before, it stopped for good after
+   3 misses, and only unplugging the Launchpad brought the updates back. */
+function makePollGate({normal=1500,slow=5000,maxMiss=3}={}){
+  let miss=0, last=-Infinity;
+  return { due(now){ return miss<maxMiss||now-last>=slow; }, asked(now){ last=now; },
+    hit(){ miss=0; }, miss(){ miss++; }, wake(){ miss=0; last=-Infinity; },
+    get misses(){ return miss; }, get slowed(){ return miss>=maxMiss; }, normal }; }
+/* Rescan: a soft reconnect without unplugging. Every ask that is waiting or queued fails ("Disconnected"), every
+   listener goes, then MIDI access is asked for again, so the ports can be bound afresh. Returns the new access. */
+async function softReconnect(midi){ midi.disconnect(); await new Promise(r=>setTimeout(r,0)); return midi.connect({sysex:true}); }
 /*MIDI-END*/
 const midi=new MidiCore();
+// The shared MidiCore keeps the first 14 bytes of each SysEx message; lpx64 keeps up to 32, so a whole 16h answer
+// (25 bytes) shows in Copy MIDI trace. (A wrapper here: the shared copy is never edited in this app.)
+{ const note0=midi.note.bind(midi); midi.note=(dir,data,port)=>{ note0(dir,data,port); if(data[0]!==0xF0) return; const e=midi.trace[midi.trace.length-1]; if(e) e.full=hex([...data].slice(0,32)); }; }
+function fullTraceText(){ return midi.trace.map(e=>{ const d=new Date(e.t), time=d.toTimeString().slice(0,8)+"."+String(d.getMilliseconds()).padStart(3,"0");
+  return time+" "+(e.dir==="out"?"→":"←")+" "+String(e.len).padStart(4)+" bytes  "+(e.full||e.head)+(e.len>(e.full?32:14)?" …":"")+"  ["+e.port+"]"; }).join("\n"); }
 const dev={inp:null,out:null,info:null,layout:0,poll:0,pollMiss:0,readOK:null,readForm:null,lastLayout:null};
-function sendNow(bytes){ if(!dev.out) return false; try{ midi.send(dev.out,bytes); return true; }catch(e){ say("Could not reach the Launchpad X: "+e.message,true); return false; } }
+function sendNow(bytes){ if(!dev.out) return false; try{ midi.send(dev.out,bytes); pollGate.wake(); return true; }catch(e){ say("Could not reach the Launchpad X: "+e.message,true); return false; } }
 // The layout number of each Custom slot. 1–4 are documented; for 5–8 lpx64 guesses 08–0B and remembers what the
 // Launchpad itself reported once you put it on that slot by hand (localStorage "lpx64-layouts").
 const LRN="lpx64-layouts";
@@ -2065,9 +2428,9 @@ function devButtons(){ const on=!!(dev.inp&&dev.out)&&!busy;
   $("bSendOne").title=onNote?"Note mode lives on the Launchpad X: its changes are sent at once":"Send this mode to Custom "+(cur+1)+" on the Launchpad X";
   $("bSaveOne").disabled=onNote; $("bUndo").disabled=!on||!lastBackup; }
 function onInput(d){
-  const st=d[0]&0xF0, ch=(d[0]&15)+1;
+  const st=d[0]&0xF0, ch=(d[0]&15)+1; pollGate.hit();
   if(d[0]>=0x80&&d[0]<0xF0){ lastTouch=Date.now(); if(sleeping) wake(); }
-  if((st===0x90||st===0x80)&&d.length>=3){ const k=ch+":"+d[1], on=st===0x90&&d[2]>0; if(on) held[k]=d[2]; else delete held[k]; liveUpdate(k); if(on) liveNote(k,d[1],d[2]); else noteUp(k); }
+  if((st===0x90||st===0x80)&&d.length>=3){ const k=ch+":"+d[1], on=st===0x90&&d[2]>0; if(on){ cutFades(); held[k]=d[2]; } else delete held[k]; liveUpdate(k); if(on) liveNote(k,d[1],d[2]); else { noteUp(k); fadeKey(k); } }
   else if(st===0xB0&&d.length>=3){ const k=ch+":"+d[1]; if(d[2]>0&&ARROW_CC[d[1]]!=null&&arrowFromLpx(d[1],k)) return; live[k]=d[2]; liveAt[k]=Date.now(); liveUpdate(k); }
   else if(d[0]===0xF0){ const r=hwReply(d); if(r&&!busy){ Object.assign(HW,r.v); if(setOpen) renderSettings(); } else if(setOpen) traceBadge(); }
 }
@@ -2089,7 +2452,7 @@ function bindPorts(){
   dev.inp=midi.access.inputs.get($("sIn").value)||null; dev.out=midi.access.outputs.get($("sOut").value)||null;
   if(dev.inp) midi.listen(dev.inp,onInput);
   const ok=!!(dev.inp&&dev.out); $("dDot").classList.toggle("on",ok); $("dState").textContent=ok?"Connected":"No Launchpad X port found";
-  dev.info=null; dev.readOK=null; dev.layout=0; dev.pollMiss=0; hwRead=false; devButtons(); connBadge(); if(setOpen) renderSettings();
+  dev.info=null; dev.readOK=null; dev.layout=0; dev.pollMiss=0; dev.polling=false; pollGate.wake(); clearLive(); hwRead=false; devButtons(); connBadge(); if(setOpen) renderSettings();
   if(ok) hello();
 }
 // After connecting: who is there, its settings, its layout; then the MPC values if a project is waiting.
@@ -2099,12 +2462,13 @@ async function hello(){ const inp=dev.inp, out=dev.out;
     if(info&&info.boot) say("The Launchpad X is in its bootloader. Start it normally to use lpx64.",true);
     const {hw,missing}=await readHardware(midi,inp,out); if(inp!==dev.inp) return;
     Object.assign(HW,hw); hwRead=missing.length<Object.keys(HWCMD).length;
+    if(hwRead&&!HW.fbInt) say("The Launchpad’s Internal LED feedback is off, so its pads don’t light when pressed (the On colour). Click “Pads don’t light: turn on” below the grid.",true);
     try{ dev.layout=await askLayoutNow(midi,inp,out); }catch(e){ dev.layout=0; }
     await syncNoteMode();
     $("dState").textContent=info?"Launchpad X"+(info.version?" (firmware "+info.version+")":""):"Connected";
     if(pushPending){ pushPending=false; say("Launchpad X connected. "+await pushValues()); }
   },true);
-  renderPages(); if(setOpen) renderSettings(); startPoll();
+  clearLive(); render(); startPoll();
 }
 function listPorts(){
   const fill=(s,list,first)=>{ const keep=s.value; s.innerHTML=""; for(const p of list) s.add(new Option(p.name,p.id));
@@ -2115,24 +2479,37 @@ function listPorts(){
 }
 async function connect(auto){
   if(!midi.transport&&!navigator.requestMIDIAccess){ say("This browser cannot talk to MIDI devices. Use Chrome, Edge or another Chromium browser for the Launchpad X.",true); return; }
-  try{ await midi.connect({sysex:true}); midi.onstatechange=()=>listPorts(); listPorts(); $("bConn").textContent="Rescan"; $("bConn").classList.remove("pulse");
+  const rescan=!!midi.access;
+  try{ if(rescan){ // Rescan = a soft reconnect: drop every waiting ask and listener, let a running job unwind, then bind afresh
+      clearInterval(dev.poll); clearTimeout(followSendTimer); dev.inp=null; dev.out=null; await softReconnect(midi);
+      await new Promise(r=>setTimeout(r,50)); busy=false; dev.polling=false; nmReading=false; }
+    else await midi.connect({sysex:true}); midi.onstatechange=()=>listPorts(); listPorts(); $("bConn").textContent="Rescan"; $("bConn").classList.remove("pulse");
     if(auto===true){ if(dev.inp&&dev.out) say($("status").textContent+" Launchpad X connected."); return; }
-    say(dev.inp&&dev.out?"Launchpad X connected.":"MIDI is allowed, but no Launchpad X port was found. Plug it in, or choose the ports by hand in the settings (gear).",!(dev.inp&&dev.out)); }
+    say(dev.inp&&dev.out?(rescan?"Reconnected to the Launchpad X: ports bound again, its settings, layout and Note mode read again.":"Launchpad X connected."):"MIDI is allowed, but no Launchpad X port was found. Plug it in, or choose the ports by hand in the settings (gear).",!(dev.inp&&dev.out)); }
   catch(e){ if(auto===true) return; say(e.message+" If the editor was opened as a local file, try serving it from localhost.",true); }
 }
-let nmReading=false;
-// Follow the Launchpad: ask for its layout every 1.5 s (stops if it never answers) and show the mode it shows.
+let nmReading=false, nmEditAt=0, nmConfirm=0;   // nmEditAt: the last Note mode change made in lpx64 (the poll waits a moment after it)
+/* After a Note mode change in lpx64: read 15h / 16h back 0.7 s after the last change, so the screen shows what the
+   Launchpad took (if it took something else, the screen follows it). Played-pad highlights from before are cleared. */
+function nmEdited(){ nmEditAt=Date.now(); clearLive(); clearTimeout(nmConfirm);
+  nmConfirm=setTimeout(async()=>{ if(!dev.out||busy||nmReading||!onNote) return; nmReading=true; try{ await syncNoteMode(); }finally{ nmReading=false; } },700); }
+// Follow the Launchpad: ask for its layout every 1.5 s (5 s while it doesn't answer; see makePollGate) and show the mode it shows.
+const pollGate=makePollGate();
 function startPoll(){ clearInterval(dev.poll); dev.poll=setInterval(async()=>{
-  if(!dev.out||busy||dev.pollMiss>=3||document.hidden) return;
-  const inp=dev.inp, t0=Date.now(); let v; try{ v=await askLayoutNow(midi,inp,dev.out); dev.pollMiss=0; }catch(e){ dev.pollMiss++; return; }
+  if(!dev.out||busy||document.hidden||dev.polling||!pollGate.due(Date.now())) return;
+  const inp=dev.inp, t0=Date.now(); let v; pollGate.asked(t0); dev.polling=true;
+  try{ v=await askLayoutNow(midi,inp,dev.out); pollGate.hit(); }catch(e){ pollGate.miss(); return; }finally{ dev.polling=false; }
   if((dev.switchedAt||0)>=t0) return;   // the editor switched the Launchpad while this answer was on its way: it is old
   if(inp!==dev.inp||busy) return; dev.lastLayout=v;
-  if(v===LAYOUT.note&&onNote&&!nmReading){ nmReading=true; const was=JSON.stringify(NM); try{ await syncNoteMode(); }finally{ nmReading=false; } if(JSON.stringify(NM)!==was&&!onNote) renderPages(); }
+  if(v===LAYOUT.note&&onNote&&!nmReading&&Date.now()-nmEditAt>2500){ nmReading=true; const was=JSON.stringify(NM); try{ await syncNoteMode(); }finally{ nmReading=false; } if(JSON.stringify(NM)!==was&&!onNote) renderPages(); }
   if(v===dev.layout) return; dev.layout=v; const s=layoutSlot(v);
   if(s&&(onNote||cur!==s-1)){ cur=s-1; onNote=false; render(); } else if(v===LAYOUT.note&&!onNote){ onNote=true; render(); } else renderPages(); },1500); }
 async function guard(fn,quiet){ if(busy) return; busy=true; devButtons();
   try{ await fn(); }catch(e){ if(!quiet) say("Launchpad X: "+e.message.replace(/\.$/,"")+". Nothing further was sent.",true); }
   busy=false; devButtons(); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ pollGate.wake(); if(dev.out&&onNote&&!busy) syncNoteMode(); } });
+// Played pads and CC values from before (a send, a reconnect) are stale: forget them, so nothing stays lit.
+function clearLive(){ for(const k in held) delete held[k]; for(const k in live) delete live[k]; for(const k in liveVoices) noteUp(k); }
 // Put the Launchpad on Custom s and check it with the layout read-back: "ok", "skip" or "cancel".
 // When the read-back doesn't match (Custom 5–8 are not documented, older firmware has only 1–4), you put it there
 // by hand; the layout number it then reports is remembered for that slot.
@@ -2155,7 +2532,9 @@ async function selectSlot(s){
 // and ncc do; with "Write with the slot number" on (settings), the slot number instead. {reply} or {skipped}.
 async function writeSlot(s,p){
   const r=await selectSlot(s); if(r!=="ok") return {skipped:r};
-  const reply=await writeMode(midi,dev.inp,dev.out,p,S.slotByte?s-1:NOSLOT); logSent(s,p); hwShift[s-1]=0; await sleep(60); return {reply};
+  const reply=await writeMode(midi,dev.inp,dev.out,p,S.slotByte?s-1:NOSLOT); logSent(s,p); hwShift[s-1]=0; await sleep(60);
+  clearLive(); if(!onNote&&cur===s-1) renderSurface();   // the pads on screen are what the Launchpad has now
+  return {reply};
 }
 // Read Custom s (not documented): by slot number first, else select it and ask for the mode shown now (7F).
 // The form that worked is remembered for this connection.
@@ -2253,8 +2632,13 @@ function setSleep(on,why){ if(!dev.out){ say("Connect the Launchpad X first.",tr
   sleeping=on; showSleep(); hideTip();
   say(on?"The Launchpad’s lights are off. Touch any pad, or click the sun, to wake them.":why||"The Launchpad’s lights are back on."); }
 function wake(){ setSleep(false,"Woken by the Launchpad: its lights are back on."); }
-// Anything done in the editor counts as activity: Auto sleep waits again, and sleeping lights come back on quietly.
-function activity(){ lastTouch=Date.now(); if(sleeping&&dev.out&&sendNow(sleepMsg(false))){ sleeping=false; showSleep(); } }
+/* Anything done in the editor counts as activity: Auto sleep waits again, and the Launchpad's lights are woken.
+   The wake is sent even when lpx64 doesn't think it is asleep (after a reload, a reconnect or Update now it can't
+   know: the owner's Launchpad stayed dark, 2026-12-18), at most once every 10 seconds, and not during a send or read. */
+let wokeAt=0;
+function activity(){ const now=Date.now(); lastTouch=now; pollGate.wake(); if(!dev.out||busy) return;
+  if(!sleeping&&now-wokeAt<10000) return;
+  if(sendNow(sleepMsg(false))){ wokeAt=now; if(sleeping){ sleeping=false; showSleep(); } } }
 document.addEventListener("pointerdown",e=>{ if(!(e.target.closest&&e.target.closest("#bSleep"))) activity(); },true);
 document.addEventListener("keydown",activity,true);
 document.addEventListener("change",activity,true);
@@ -2271,6 +2655,7 @@ const SPEC={
   follow:{name:"Follow mode",sub:"The Launchpad shows the mode you click",tip:"On: clicking a Custom mode (or Note mode) in the list also switches the Launchpad X to it, and lpx64 follows when you switch on the Launchpad. Off: browse and edit without the Launchpad changing, for example while you’re playing."},
   autoSleep:{name:"Auto sleep",sub:"Lights off after 5 minutes idle",tip:"Turns off the Launchpad’s lights when no pad has been touched for 5 minutes. Touching any pad wakes them."},
   slots8:{name:"Eight Custom slots",sub:"Firmware 2.0 and later; off: Custom 1–4",tip:"On: Read all and Send set to LPX use Custom 1–8 (Launchpad X firmware 2.0 and later). Off: only Custom 1–4, for a Launchpad with older firmware. The editor always keeps eight modes."},
+  c3names:{name:"Note names: 60 = C3",sub:"As Novation and Ableton; off: 60 = C4, as on the MPC",dflt:false,tip:"Only the names change, never the notes. On: note 60 is C3 and Note mode’s octave 0 is C2, as in Novation’s guides, Components and Ableton. Off (default): note 60 is C4, as on the MPC, so the same notes read one octave higher."},
   slotByte:{name:"Write with the slot number",sub:"Experiment: v1’s way (off is right)",dflt:false,tip:"Off (recommended): a mode is sent with 7F, meaning “the Custom mode shown now”, after lpx64 has switched the Launchpad to that slot. This is how Novation Components and ncc write modes.\nOn: the slot number 00–07 goes in the message instead, as lpx64 v1 did. On the hardware that did not land; only for testing."}};
 function chipBtn(k,on,name,tip,dflt){ const v=on?"On":"Off"; return '<button type="button" class="chip'+(on===dflt?"":" chg")+'" data-k="'+k+'" aria-pressed="'+on+'" aria-label="'+escH(name)+'" title="'+escH(name+": "+v+" (default "+(dflt?"On":"Off")+")\n"+tip)+'">'+v+'</button>'; }
 function srow(k){ const sp=SPEC[k]; return '<div class="srow"><span class="lbl">'+escH(sp.name)+'<span class="sub">'+escH(sp.sub)+'</span></span>'+chipBtn(k,S[k],sp.name,sp.tip,sp.dflt!==false)+'</div>'; }
@@ -2284,8 +2669,10 @@ function traceCopyText(){
     "Ports: in "+(dev.inp?dev.inp.name:"–")+", out "+(dev.out?dev.out.name:"–"),
     "Layout last reported: "+hx(dev.lastLayout)+"; learned: "+(JSON.stringify(LEARN))+"; read form: "+(dev.readForm||"unknown")+"; read OK: "+dev.readOK,
     "Settings: eight slots "+(S.slots8?"on":"off")+", write with slot number "+(S.slotByte?"on":"off"),
-    "→ to the Launchpad, ← from it; the first 14 bytes of each message.",""];
-  return lines.join("\n")+(midi.traceText()||"(no SysEx messages yet)"); }
+    "Note mode: "+JSON.stringify(NM),
+    "Hardware ("+(hwRead?"read from the Launchpad":"not read")+"): LED feedback internal "+(HW.fbInt?"on":"off")+", external "+(HW.fbExt?"on":"off")+"; On colour of the mode shown here: "+(onNote?"–":activeColour(pg())),
+    "→ to the Launchpad, ← from it; up to 32 bytes of each message.",""];
+  return lines.join("\n")+(fullTraceText()||"(no SysEx messages yet)"); }
 async function copyText(t){
   try{ await navigator.clipboard.writeText(t); return true; }
   catch(e){ const ta=document.createElement("textarea"); ta.value=t; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(_){} ta.remove(); return ok; } }
@@ -2299,7 +2686,7 @@ function hwRows(){ const on=!!(dev.inp&&dev.out), dis=on?"":" disabled", h=HW;
     row("Aftertouch","Type · threshold (0Bh)",'<select id="hAt"'+dis+' aria-label="Aftertouch type">'+opts(ATTYPES,h.atType)+'</select><select id="hAtThr"'+(on&&h.atType!==2?"":" disabled")+' aria-label="Aftertouch threshold">'+opts(ATTHR,h.atThr)+'</select>',"Polyphonic: pressure per pad. Channel: one pressure for all pads. Threshold: how hard you press before aftertouch starts.")+
     row("Fader velocity","Faders jump by how hard you hit (0Dh)",chipBtn("fvel",h.fvel,"Fader velocity","On: hitting a fader pad harder moves it faster. Off: it jumps straight to the pad.",true).replace("<button","<button"+dis),"Velocity-sensitive faders in Custom modes."); }
 function renderSettings(){ const f=document.activeElement, k=f&&f.closest&&f.closest("#settings")?(f.dataset.k||f.id):null;
-  $("connChips").innerHTML=srow("follow")+srow("autoSleep"); connBadge();
+  $("connChips").innerHTML=srow("follow")+srow("autoSleep")+srow("c3names"); connBadge();
   $("diagRows").innerHTML=srow("slots8")+srow("slotByte")+layoutInfo(); traceBadge();
   const on=!!(dev.inp&&dev.out); $("hwBadge").textContent=!on?"Not connected":hwRead?"Read from the Launchpad":"Not answered"; $("hwBadge").className="badge"+(on&&hwRead?" on":"");
   $("hwHint").textContent=!on?"Connect to read and change the Launchpad’s own settings. Changes are sent at once and the Launchpad keeps them.":hwRead?"Read from the Launchpad when it connected. A change is sent at once; the Launchpad keeps it.":"The Launchpad didn’t answer the read requests, so these show the defaults. A change is still sent.";
@@ -2316,12 +2703,12 @@ function bindHw(){
 function placeSettings(){ const r=$("bSet").getBoundingClientRect(), p=$("settings"); p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+"px"; p.style.top=(r.bottom+8)+"px"; p.style.maxHeight=(innerHeight-r.bottom-20)+"px"; }
 function showSettings(on){ setOpen=on; $("settings").hidden=!on; const b=$("bSet"); b.setAttribute("aria-expanded",String(on)); hideTip(); if(on){ renderSettings(); placeSettings(); } }
 $("bSet").onclick=()=>showSettings(!setOpen);
-$("bTrace").onclick=async()=>{ const ok=await copyText(traceCopyText()); say(ok?"Copied the SysEx trace ("+midi.trace.length+" messages) to the clipboard.":"Could not copy the trace: this browser doesn’t allow it here.",!ok); };
+$("bTrace").onclick=async()=>{ const ok=await copyText(traceCopyText()); say(ok?"Copied the MIDI trace ("+midi.trace.length+" messages) to the clipboard.":"Could not copy the trace: this browser doesn’t allow it here.",!ok); };
 document.addEventListener("pointerdown",e=>{ if(setOpen&&!e.target.closest("#settings,#bSet")) showSettings(false); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&setOpen&&!$("dlg").open){ showSettings(false); $("bSet").focus(); } });
 addEventListener("resize",()=>{ if(setOpen) placeSettings(); });
 $("settings").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c||c.disabled) return; const k=c.dataset.k; lastTouch=Date.now();
-  if(k in SPEC){ S[k]=!S[k]; say(SPEC[k].name+" "+(S[k]?"on":"off")+"."+(k==="slots8"?" Read all and Send set to LPX now use Custom 1–"+nSlots()+".":"")); queueSession(); if(k==="follow"&&S.follow) followMode(); if(k==="slots8"){ devButtons(); renderPages(); } }
+  if(k in SPEC){ S[k]=!S[k]; say(SPEC[k].name+" "+(S[k]?"on":"off")+"."+(k==="slots8"?" Read all and Send set to LPX now use Custom 1–"+nSlots()+".":"")); queueSession(); if(k==="follow"&&S.follow) followMode(); if(k==="slots8"){ devButtons(); renderPages(); } if(k==="c3names"){ render(); say("Note names: note 60 is now "+(S.c3names?"C3, as in Novation’s guides and Ableton":"C4, as on the MPC")+". The notes themselves don’t change."); } }
   else { HW[k]=!HW[k]; if(k==="fvel") sendHw("fvel","Fader velocity "+(HW.fvel?"on":"off")+"."); else sendHw("fb","LED feedback: internal "+(HW.fbInt?"on":"off")+", external "+(HW.fbExt?"on":"off")+"."); }
   renderSettings(); });
 
