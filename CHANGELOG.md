@@ -9,7 +9,7 @@
 - **On colour** (the pressed colour of the whole mode) moved from the side panel to a swatch button below the grid, with its own picker.
 - **Quick colours:** colour pickers open with 30 swatches (Off, white, each colour family bright and light), with **All 128 colours** one click away; "Used in this mode" and **Apply to all pads with this colour** stay.
 - **On colour and arrow buttons go to the Launchpad by themselves** when it shows the mode being edited (as transpositions do); otherwise Send mode to LPX.
-- **Launchpad arrow buttons** (Up / Down: octaves, Left / Right: semitones) are whole-mode settings and moved below the grid, next to the On colour, so they stay when a pad is removed.
+- **Launchpad arrow buttons** (Up / Down: octaves, Left / Right: semitones) are whole-mode settings: they sit in **Mode settings** (the sliders button above the grid), so they stay when a pad is removed and don't clutter the grid. Starters set them: on for keys and scales, off for drum racks, faders and All pads Off (also Clear mode). Below the grid only the On colour remains.
 - **Remove** at the bottom of the Edit tab sets the selection to Off (as Delete / Backspace).
 - **Note mode with the real Launchpad X (from the owner's trace):**
   - The Device Inquiry answer `03 01` is recognised, so the bar shows the firmware again (lpx64 expected `13 01`).
@@ -19,6 +19,17 @@
   - **Octave offset fixed:** Note mode's octave 0 starts on note 36, not 48. The Launchpad sent every pad 12 semitones lower than lpx64 showed, so a played pad lit the pad an octave down on screen; now the pad you press lights on screen.
   - **Note names setting** in the gear panel: *Note names: 60 = C3* (as Novation and Ableton) or off: 60 = C4 (as on the MPC, the default). Only the names change, never the notes.
   - **Copy MIDI trace** keeps up to 32 bytes of each message (was 14), and adds the Note mode settings.
+- **Note and Custom above the grid are clickable:** H6 (Note) opens Note mode and H7 (Custom) the last Custom mode, as in Mode Select; the Launchpad follows.
+- **Note mode pads clicked in lpx64 light on the Launchpad** (when it shows Note mode): the note goes out on the Note mode channel, and the note off on release.
+- **On colour in Note mode:** the swatch below the grid also shows in Note mode. It sets the colour pressed pads show on screen and the colour clicked pads light in on the Launchpad (kept in this browser). The Launchpad's own colour for pads pressed on it in Note mode has no known message, so it stays as it is.
+- **Pads play like keys, the same in Custom modes as in Note mode:** a click plays the pad and lights it (and the same notes), and holding the mouse button (or a finger) while moving across the pads plays each one you reach and releases the one you leave, with or without the sound preview. The clicked pad is still the one the Edit tab shows, but without a frame: the white selection frame only shows for several pads (Shift-click, or Shift-drag for a rectangle; plain dragging no longer selects) and after moving with the arrow keys.
+- **Note mode colours are editable:** below the grid in Note mode, next to On colour: **Root**, **Scale** and **Other** (notes outside the scale; off = dark). They are lpx64's own, kept in this browser: the Launchpad's Note mode messages carry no colours, so the Launchpad keeps its own.
+- **One press behaviour for every mode:** Note mode and Custom modes now light and fade pressed pads the same way, from one setting (`PRESS`: fade 1.2 s, CC pads lit 0.6 s). A fade no longer stops when the grid is redrawn (Note mode redrew it every 1.5 s, which cut its fades short), and CC pads fade out too instead of going dark at once.
+- The connection line says just "Launchpad X", without the firmware number (still in Copy MIDI trace).
+- **GLB pads light when played:** a pad set to the Launchpad's global channel (GLB) now lights on screen whichever channel its note or CC arrives on (the global channel can't be read from the Launchpad).
+- **Missing settings repaired:** a mode that lacks one of the settings pairs (00, 01, 02, 04, 05, 06, 07, 08) gets Novation's value for it when it is opened or read, keeping the values it has; the message says so and the mode shows as edited.
+- **Same notes light together:** a pad pressed in lpx64 lights every other pad with the same note and channel too, as on the Launchpad, and they fade out together.
+- **V1–V8 open Custom 1–8:** the round buttons beside the grid work like Mode Select on the left (the Launchpad follows).
 - **Warning when the Launchpad won't light pressed pads:** if it reports its Internal LED feedback off, its pads don't light when pressed (whatever the On colour). lpx64 says so on connecting and shows a **Pads don't light: turn on** button below the grid that switches it on.
 - **Clicked pads light on the Launchpad too:** while the Launchpad shows the mode being edited, clicking a note or CC pad in lpx64 sends that pad's note (or CC) to the Launchpad with the On colour as velocity, and the release on mouse-up, so the same pad lights there (with External LED feedback on). GLB pads use channel 1.
 - **Pressed pads show the On colour** on screen, as on the Launchpad: a pad played there, or clicked in lpx64 with the sound preview on, turns the mode's On colour and fades back to its own colour when let go.

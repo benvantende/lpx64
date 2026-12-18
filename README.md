@@ -4,19 +4,25 @@
 
 **lpx64** edits the eight Custom Modes of a Novation Launchpad X (four on firmware before 2.0) in the browser: pads, faders, colours and channels. It also reads and changes the Launchpad's own settings, and shows what each pad and fader drives in an Akai MPC project. It is a single page with nothing to install, and nothing is uploaded.
 
+> [!WARNING]
+> **Very early beta.** lpx64 is work in progress and much of it is tested only against a virtual Launchpad X, not the real one. Things may not work, may change, or may send something your Launchpad doesn't expect. Keep a backup of your Custom modes (export them from Novation Components) before sending anything, and please report what goes wrong, with a **Copy MIDI trace**, in the issues.
+
 ## Highlights
 
 - **All 64 pads on screen**, in the Launchpad's own colours (the 128-colour Novation palette), with note names (`C4` = note 60, as on the MPC) or `CC07·CH05`.
 - **Widgets, as in Novation Components:** the side panel's **Widgets** tab has faders (vertical or horizontal, unipolar or bipolar), a chromatic keyboard, a scale keyboard, a 4×4 drum grid, and single Note, CC and Program Change pads. Click one and then a pad, or drag it onto the grid: a dashed outline shows where it lands. It replaces only the pads it covers, so you can build a mode from an empty grid or add to a starter. Afterwards the **Edit** tab shows the whole block: its start note, root and scale, and colours.
 - **Notes as note + octave** (`C#` `4`), with the MIDI number beside them.
+- **V1–V8 beside the grid open Custom 1–8**, the same as Mode Select on the left.
+- **Pads play like keys, in every mode:** click a pad to play it (and edit it in the Edit tab), or hold the mouse button and slide across the pads to play them one after another; with the sound preview on you hear them, and the Launchpad lights them when it shows the mode.
+- **Note mode colours** (Root, Scale, Other, On) below the grid in Note mode: for the screen; the Launchpad keeps its own Note mode colours.
 - **On colour** below the grid: the colour every pad of the mode shows while pressed (one per mode on the Launchpad X).
 - **Quick colours:** the picker shows 30 clear colours and Off; **All 128 colours** opens the whole palette.
-- **Edit several pads at once:** click, Shift-click or drag a rectangle (or Shift+arrow keys); change message, channel, behaviour or colour for all of them, or number them in one go with **Fill sequential**.
+- **Edit several pads at once:** Shift-click, Shift-drag a rectangle (or Shift+arrow keys); change message, channel, behaviour or colour for all of them, or number them in one go with **Fill sequential**.
 - **Undo and redo** every edit (Ctrl+Z, Ctrl+Shift+Z), copy and paste a pad (Ctrl+C, Ctrl+V), Delete sets it to Off.
 - **Compact side panel:** short number fields and a channel chip (`CH 01`, or `GLB`): click it for 1–16, or turn the mouse wheel over it.
 - **Rename a mode in place:** double-click or hold its name, above the pads or in the list.
 - **Recolour all at once:** tick **Apply to all pads with this colour** under *Used in this mode*, then pick a colour. Every pad with the old colour changes, for example all the root notes or a whole drum bank.
-- **Transpose:** Up / Down / Left / Right above the pads move every note pad of the mode by an octave or a semitone, and the Launchpad follows. This works only where the mode's own arrow buttons are on; drum racks keep them off.
+- **Transpose:** Up / Down / Left / Right above the pads move every note pad of the mode by an octave or a semitone, and the Launchpad follows. This works only where the mode's own arrow buttons are on (**Mode settings**, the sliders button above the grid). Starters set them: on for keys and scales, off for drum racks, faders and All pads Off.
 - **Faders:** make a column or row into a vertical or horizontal fader, unipolar or bipolar.
 - **Starter layouts:**
   - drum rack (four 4×4 banks);

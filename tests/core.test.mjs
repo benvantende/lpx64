@@ -596,3 +596,37 @@ test('note mode: octave 0 starts on note 36, as the Launchpad X plays it', () =>
   assert.equal(low[56], null, 'octave −4: the bottom rows are below note 0 and play nothing');
   assert.equal(low[1].n, 17, 'top row, column 1: note 17');
 });
+
+test('settings pairs: a mode missing some gets them, valid values kept', () => {
+  const p = X.blankMode(1), pair = (k) => p.toks.find((t) => t.t === 'x' && t.b.length === 2 && t.b[0] === k);
+  p.toks = p.toks.filter((t) => !(t.t === 'x' && t.b.length === 2 && [0x02, 0x06, 0x08].includes(t.b[0])));
+  X.setActiveColour(p, 45);
+  assert.equal(X.repairSettings(p), true, 'missing pairs repaired');
+  for (const k of [0x00, 0x01, 0x02, 0x04, 0x05, 0x06, 0x07, 0x08]) assert.ok(pair(k), 'pair ' + k.toString(16) + ' present');
+  assert.equal(X.activeColour(p), 45, 'a valid On colour is kept');
+  assert.equal(X.repairSettings(p), false, 'nothing left to repair');
+  X.setActiveColour(p, 0);
+  assert.equal(X.repairSettings(p), true); assert.equal(X.activeColour(p), 0x15, 'pressed colour 0 becomes 15h');
+});
+
+test('read-back repair keeps the fader direction of the mode\'s faders', () => {
+  const m = X.blankMode(1);
+  X.stampWidget(m, 'vfader', 0, 0, {});
+  assert.equal(X.vertical(m), true);
+  m.toks.find((t) => t.t === 'x' && t.b[0] === 0x21).b = Uint8Array.from([0x21, 0x00]);
+  X.setActiveColour(m, 0);
+  assert.equal(X.repairSettings(m), true);
+  assert.equal(X.vertical(m), true, 'vertical faders stay vertical');
+  assert.equal(X.activeColour(m), 0x15);
+});
+
+test('GLB pads: lit by a note or CC from the Launchpad on any channel', () => {
+  const fixed = { glob: false, ch: 5 }, glob = { glob: true, ch: 1 };
+  assert.equal(X.padKey(fixed, 36), '5:36');
+  assert.equal(X.padKey(glob, 36), 'g:36');
+  for (const ch of [1, 5, 16]) {
+    const ks = X.liveKeys(ch, 36);
+    assert.ok(ks.includes(X.padKey(glob, 36)), 'GLB pad matches channel ' + ch);
+    assert.equal(ks.includes(X.padKey(fixed, 36)), ch === 5, 'a CH05 pad only on channel 5');
+  }
+});
