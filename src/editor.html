@@ -150,7 +150,6 @@ input.mname,input.mname:hover{background:#0d0e10;border-color:var(--accent);outl
 .hwb.lit b{color:var(--accent)}
 button.hwb{cursor:pointer;color:#8a9098;border-color:#30343a}
 button.hwb:disabled{cursor:default;opacity:.4}
-.pad .pno{position:absolute;right:4px;top:3px;font-size:8.5px;line-height:1;opacity:.55;font-weight:500}
 button.hwb:hover{border-color:var(--muted);color:var(--ink)}
 button.hwb.lit{color:var(--accent)}
 .pad.nmode{cursor:pointer}
@@ -1461,7 +1460,7 @@ function renderSurface(){
       if(!x){ e.classList.add("off"); e.innerHTML='<span class="nm">–</span>'; e.title="Pad "+padNo(id)+": no note (out of range)"; g.append(e); continue; }
       const col=x.root?COL_ROOT:x.in?COL_SCALE:0; e.dataset.n=x.n; e.dataset.key=(NM.ch+1)+":"+x.n;
       e.style.background=col?disp(col):"#24272b"; e.style.color=col?inkOn(col):"#8a9098";
-      e.innerHTML='<span class="nm"></span><span class="pno"></span>'; e.firstChild.textContent=noteName(x.n); e.lastChild.textContent=padNo(id); e.title=noteName(x.n)+" (note "+x.n+")"+(x.root?" · root":x.in?" · in the scale":" · not in the scale")+" · pad "+padNo(id);
+      e.innerHTML='<span class="nm"></span>'; e.firstChild.textContent=noteName(x.n); e.title=noteName(x.n)+" (note "+x.n+")"+(x.root?" · root":x.in?" · in the scale":" · not in the scale")+" · pad "+padNo(id);
       if(held[e.dataset.key]) e.classList.add("hit"); g.append(e); } }
   else {
     const p=pg(), cov=covered(p), vert=vertical(p);
@@ -1508,7 +1507,6 @@ function padEl(p,id){
     if(v.on){ const o=document.createElement("span"); o.className="oc"; o.style.background=disp(v.on); b.appendChild(o); }
     if(v.type===2&&ccTarget(TARGETS,v.ch,v.num,XMM,QINFO)){ const d=document.createElement("span"); d.className="tdot"; b.appendChild(d); } }
   for(const [k,x] of lines.entries()){ const s=document.createElement("span"); s.className=k?"ch":"nm"; s.textContent=x; b.appendChild(s); }
-  const no=document.createElement("span"); no.className="pno"; no.textContent=padNo(id); b.appendChild(no);
   applyPad(b,v,id); return b;
 }
 // The parts of a pad that follow the Launchpad: lit while played (or a CC above 0 just came in), and its hover text.

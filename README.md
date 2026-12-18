@@ -22,7 +22,7 @@
   - drum banks with four faders.
 - **Note mode:** the Launchpad's own keyboard (chromatic or scale, root, octave, scale, overlap, channel) is read from it and changed on it.
 - **Sound preview:** click a pad to hear its note in the browser, as a soft pluck with reverb.
-- **Pad numbers:** the pads are numbered 1 (bottom left) to 64 (top right), the top row of round buttons H1–H8, the right column V1–V8.
+- **Pad numbers** (in the hover text and the side panel): the pads are numbered 1 (bottom left) to 64 (top right), the top row of round buttons H1–H8, the right column V1–V8.
 - **Three places to keep your modes, each with its own buttons:**
   - **Save set**, **Save as…**, **Save mode** and **Library…** keep named sets and single modes in this browser.
   - **Open / Import** and **Export mode / Export set** read and write `.syx` and `.zip` files on any drive. Components opens these `.syx` files too, and unknown bytes are kept, so a file comes back byte for byte.
