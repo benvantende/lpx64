@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.2.1 (30 December 2026)
+
+- **New Scale Keyboards are pink and cyan (94 and 36), as in Components.** With the old colours (53 and 37) Components showed the row grey, although it did recognise the Scale Keyboard. Saved modes keep their colours; on the Launchpad both light.
+
 ## v2.2, widgets (30 December 2026)
 
 - **Read slot and Read all read the right mode.** They asked with the slot number, but the Launchpad expects its layout number (`04`–`0B` for Custom 1–8). So Custom 5–8 came back as Custom 1–4, and Custom 1–4 as other, empty or built-in modes. **Undo send** and the check after sending used the same reading. An answer that belongs to another slot is now refused.

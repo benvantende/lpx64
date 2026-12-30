@@ -494,7 +494,7 @@ test('widget records: drum grid, keyboards', () => {
   assert.equal(X.footprint('scalekb', 6, 0).h, 1);
   assert.deepEqual([48, 49, 50, 51, 52, 53, 54, 55].map((id) => v(s[id]).num), [48, 50, 52, 53, 55, 57, 59, 60]);
   assert.equal(Object.keys(s).length, 8, 'only its own row');
-  assert.equal(v(s[48]).col, X.COL_ROOT); assert.equal(v(s[49]).col, X.COL_SCALE); assert.equal(v(s[55]).col, X.COL_ROOT);
+  assert.deepEqual([s[48], s[49], s[55]].map((p) => v(p).col), [94, 36, 94], 'the colours Components uses');
   const penta = X.SCALES.findIndex(([n]) => n === 'Minor pentatonic'), q = X.widgetRecords('scalekb', X.footprint('scalekb', 7, 0), { start: 45, root: 9, scale: penta });
   assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => q[id].length ? v(q[id]).num : null), [45, 48, 50, 52, 55, 57, null, null], 'a short scale stops at the next root');
 });
@@ -520,6 +520,13 @@ test('scale keyboards are kept in record 21, as Components does', () => {
   assert.deepEqual(list.map((b) => b.r), [2]);
   // all gone: the plain record again
   X.applyStarter(pg, 'off', 0); assert.deepEqual(X.syncScales(pg, []), []); assert.deepEqual(rec(pg), [0x21, 0x01, 0x00]);
+});
+
+test('a new scale keyboard has the colours Components draws; one saved with the v2.2 colours still opens as a block', () => {
+  const make = (o) => { const p = X.offMode(1), r = X.stampWidget(p, 'scalekb', 2, 0, o); X.syncScales(p, X.placeBlock([], 'scalekb', r.fp, r.ids, o)); return X.scaleGroups(X.parseSyx(X.emitSyx(p)))[0].opts; };
+  const o = { start: 60, root: 0, scale: 1 }, n = make(o), old = make({ ...o, rootCol: 53, col: 37 });
+  assert.deepEqual([n.rootCol, n.col], [94, 36]);
+  assert.deepEqual([old.rootCol, old.col, old.scale], [53, 37, 1], 'its own colours are kept');
 });
 
 test('record 21: other groups stay, unknown forms are never touched, false claims are ignored', () => {
