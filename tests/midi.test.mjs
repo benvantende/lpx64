@@ -41,7 +41,7 @@ test('ports: ranks, and nothing picked without a Launchpad X', () => {
 // Writes and reads with slot byte 7F go to the Custom mode it shows (layout 04–0B = Custom 1–8), as Components and
 // ncc use it. A Launchpad with firmware before 2.0 (slots: 4) has no layouts 08–0B: it stays where it was.
 function fakeLaunchpad({ answerReads = true, ackWrites = true, answerSettings = true, slots = 8, slotByteWorks = false } = {}) {
-  const state = { layout: 1, slots: {}, hw: { 4: [1, 100], 8: [90], 0x0a: [1, 0], 0x0b: [0, 1], 0x0d: [1], 0x0e: [0] }, sleep: null, cc: [], ignored: [], noteScale: 0, noteCfg: { 0: [0x7f, 0, 0, 5, 0, 0], 1: [0x7f, 0, 0, 5, 0, 0] } };
+  const state = { layout: 1, slots: {}, hw: { 4: [1, 100], 8: [90], 0x0a: [1, 0], 0x0b: [0, 1], 0x0d: [1] }, sleep: null, cc: [], ignored: [], noteScale: 0, noteCfg: { 0: [0x7f, 0, 0, 5, 0, 0], 1: [0x7f, 0, 0, 5, 0, 0] } };
   const shown = () => (state.layout >= 4 && state.layout < 4 + slots ? state.layout - 4 : null);
   const onSend = (port, d, mock) => {
     if (port !== 'o2') return;
@@ -61,10 +61,12 @@ function fakeLaunchpad({ answerReads = true, ackWrites = true, answerSettings = 
       return;
     }
     if (cmd === 0x20 && args[0] === 0x00) {
-      const op = args[1], slot = args[3] === 0x7f ? shown() : slotByteWorks ? args[3] : null;
+      const op = args[1], slot = args[3] === 0x7f ? shown() : (op === 0x40 || slotByteWorks) && args[3] >= 4 && args[3] < 4 + slots ? args[3] - 4 : null;
+      // Reading takes a layout number: Session (00) and the like answer too, with a mode without a name or pads.
+      if (op === 0x40 && slot == null && answerReads) { const m = X.offMode(1); m.name = ''; const r = X.emitSyx(m, args[3]); r[8] = 0x10; return reply(r); }
       if (slot == null) { state.ignored.push(op); return; }   // v1's slot numbers: no effect on the hardware
       if (op === 0x45) { state.slots[slot] = Uint8Array.from(d); if (ackWrites) reply(X.sx(0x20, 0x00, 0x15, 0x40)); }
-      if (op === 0x40 && answerReads) { const s = state.slots[slot] || X.emitSyx(X.offMode(slot + 1), 0x7f); const r = Uint8Array.from(s); r[8] = 0x10; reply(r); }
+      if (op === 0x40 && answerReads) { const s = state.slots[slot] || X.emitSyx(X.offMode(slot + 1), 0x7f); const r = Uint8Array.from(s); r[8] = 0x10; r[10] = 4 + slot; reply(r); }
     }
   };
   return { state, onSend };
@@ -92,27 +94,26 @@ test('layout (00h): select a Custom slot (Follow mode) and read it back', async 
   assert.deepEqual([X.layoutOfSlot(1), X.layoutOfSlot(4), X.slotOfLayout(1), X.slotOfLayout(0x7f)], [4, 7, 0, 0]);
 });
 
-test('settings (04h 08h 0Ah 0Bh 0Dh 0Eh): read back on connect', async () => {
+test('settings (04h 08h 0Ah 0Bh 0Dh): read back on connect', async () => {
   const { midi, inp, out } = await connected();
   const { hw, missing } = await X.readHardware(midi, inp, out);
   assert.deepEqual(missing, []);
-  assert.deepEqual(hw, { curve: 1, fixed: 100, bright: 90, fbInt: true, fbExt: false, atType: 0, atThr: 1, fvel: true, prog: false });
+  assert.deepEqual(hw, { curve: 1, fixed: 100, bright: 90, fbInt: true, fbExt: false, atType: 0, atThr: 1, fvel: true });
 });
 
 test('settings: set messages, and a silent Launchpad leaves them missing', async () => {
-  const h = { ...X.defaultHw(), curve: 3, fixed: 300, bright: 64, fbInt: false, fbExt: true, atType: 2, atThr: 0, fvel: false, prog: true };
+  const h = { ...X.defaultHw(), curve: 3, fixed: 300, bright: 64, fbInt: false, fbExt: true, atType: 2, atThr: 0, fvel: false };
   assert.deepEqual(X.hwSet('vel', h), X.sx(0x04, 3, 127), 'fixed velocity clamped to 127');
   assert.deepEqual(X.hwSet('bright', h), X.sx(0x08, 64));
   assert.deepEqual(X.hwSet('fb', h), X.sx(0x0a, 0, 1));
   assert.deepEqual(X.hwSet('at', h), X.sx(0x0b, 2, 0));
   assert.deepEqual(X.hwSet('fvel', h), X.sx(0x0d, 0));
-  assert.deepEqual(X.hwSet('prog', h), X.sx(0x0e, 1));
   assert.deepEqual(X.hwAsk('bright'), [0xf0, 0, 0x20, 0x29, 2, 0x0c, 0x08, 0xf7]);
   assert.equal(X.hwReply(X.sx(0x08)), null, 'an answer without data is not a value');
   const { lp, midi, inp, out } = await connected({ answerSettings: false });
   out.send(X.hwSet('bright', h)); assert.deepEqual(lp.state.hw[8], [64]);
   const r = await X.readHardware(midi, inp, out);
-  assert.equal(r.missing.length, 6);
+  assert.equal(r.missing.length, 5);
 });
 
 test('sleep (09h): 0 sleeps, 1 wakes', async () => {
@@ -134,12 +135,36 @@ test('custom mode: select the slot, write with 7F (the Custom mode shown), read 
   assert.equal(X.signature(back), X.signature(m));
 });
 
+test('a slot that differs only in its settings is not "the same mode"', async () => {
+  const { midi, inp, out } = await connected();
+  out.send(X.msgLayout(X.layoutOfSlot(3)));
+  const bad = X.blankMode(3); X.setActiveColour(bad, 0); X.setModeArrows(bad, { oct: false, semi: false });
+  bad.toks.find((t) => t.t === 'x' && t.b[0] === 0x21).b = Uint8Array.from([0x21, 0x00]);
+  await X.writeMode(midi, inp, out, bad);
+  const p = await X.readMode(midi, inp, out, 3), old = X.signature(p);
+  assert.equal(X.repairSettings(p), true);
+  assert.notEqual(X.signature(p), old, 'so it is sent, not skipped');
+  await X.writeMode(midi, inp, out, p);
+  const again = await X.readMode(midi, inp, out, 3);
+  assert.equal(X.signature(again), X.signature(p));
+  assert.equal(X.repairSettings(again), false, 'nothing left to repair');
+});
+
 test('custom mode: v1’s slot number in the message does not land (as on the hardware)', async () => {
   const { lp, midi, inp, out } = await connected();
   out.send(X.msgLayout(X.layoutOfSlot(1)));
   assert.equal(await X.writeMode(midi, inp, out, X.blankMode(3), 2), null, 'no answer');
   assert.deepEqual(Object.keys(lp.state.slots), [], 'no slot changed');
   assert.deepEqual(lp.state.ignored, [0x45]);
+});
+
+test('reading: by layout number, without switching, and never the wrong slot', async () => {
+  const { lp, midi, inp, out } = await connected();
+  for (let s = 1; s <= 8; s++) { const m = X.blankMode(s); m.name = 'Slot ' + s; lp.state.slots[s - 1] = X.emitSyx(m, null); }
+  for (let s = 1; s <= 8; s++) assert.equal((await X.readMode(midi, inp, out, s)).name, 'Slot ' + s);
+  assert.equal(lp.state.layout, 1, 'the Launchpad stays in Note mode');
+  out.send(X.msgLayout(X.layoutOfSlot(1)));
+  await assert.rejects(X.readMode(midi, inp, out, 5, X.NOSLOT, 100), /timeout/, 'it shows Custom 1: not taken for Custom 5');
 });
 
 test('custom mode: a Launchpad that neither confirms nor answers reads', async () => {
@@ -172,17 +197,6 @@ test('eight slots: older firmware (four slots) stays put, so lpx64 can tell', as
   assert.equal(X.slotOfLayout(v), 3, 'it still shows Custom 3');
   assert.ok(X.DOC_LAYOUTS.has(v), 'a documented layout: lpx64 does not learn it as Custom 6');
   assert.equal(lp.state.layout, 6);
-});
-
-test('MPC values: one CC message per channel:CC, paced', async () => {
-  const { lp, out } = await connected();
-  const m = X.blankMode(1); X.applyStarter(m, 'faders', 2);
-  const targets = { '3:1': 64, '3:2': 10 };
-  const msgs = X.ccMessages([m, m], (v) => targets[v.ch + ':' + v.num] ?? null);
-  assert.deepEqual(msgs.map((x) => x.bytes), [[0xb2, 1, 64], [0xb2, 2, 10]]);
-  await X.sendPaced(out, msgs);
-  await sleep(5);
-  assert.deepEqual(lp.state.cc, [[0xb2, 1, 64], [0xb2, 2, 10]]);
 });
 
 test('note mode: read 15h and 16h, change it, and navigate with octave and transposition only', async () => {

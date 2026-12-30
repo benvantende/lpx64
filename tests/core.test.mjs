@@ -130,6 +130,15 @@ test('zip: a set of four survives makeZip → readZip', async () => {
 // The owner's own Components exports (div/sample-syx, outside the repo): every one must come back byte for byte.
 const sampleDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../div/sample-syx');
 const samples = fs.existsSync(sampleDir) ? fs.readdirSync(sampleDir).filter((f) => f.endsWith('.syx')) : [];
+test('real Components files: their scale keyboards are recognised, and an edit elsewhere keeps the record', { skip: samples.length ? false : 'no div/sample-syx here' }, () => {
+  for (const [name, r, scale] of [['Bass Performer.syx', 0, 2], ['TEST B.syx', 2, 9]]) {
+    const f = path.join(sampleDir, name); if (!fs.existsSync(f)) continue;
+    const p = X.parseSyx(new Uint8Array(fs.readFileSync(f))), g = X.widgetGroups(p).filter((x) => x.key === 'scalekb');
+    assert.deepEqual(g.map((x) => [x.r, x.opts.scale]), [[r, scale]], name);
+    const was = X.emitSyx(p); X.syncScales(p, []); assert.deepEqual(X.emitSyx(p), was, name + ' unchanged by a sync');
+  }
+});
+
 test('real Components files round-trip unchanged', { skip: samples.length ? false : 'no div/sample-syx here' }, () => {
   for (const f of samples) {
     const bytes = new Uint8Array(fs.readFileSync(path.join(sampleDir, f))), pg = X.parseSyx(bytes);
@@ -481,10 +490,47 @@ test('widget records: drum grid, keyboards', () => {
   const k = X.widgetRecords('chrom', X.footprint('chrom', 6, 0), { start: 48 });
   assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => v(k[id]).num), [48, 50, 52, 53, 55, 57, 59, 60], 'white keys');
   assert.deepEqual([48, 49, 50, 51, 52, 53, 54, 55].map((id) => k[id].length ? v(k[id]).num : null), [null, 49, 51, null, 54, 56, 58, null], 'black keys');
-  const s = X.widgetRecords('scalekb', X.footprint('scalekb', 6, 0), { start: 48, root: 0, scale: 1 });   // C major
-  assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => v(s[id]).num), [48, 50, 52, 53, 55, 57, 59, 60]);
-  assert.equal(v(s[48]).num, 62, 'the top row goes on');
-  assert.equal(v(s[56]).col, X.COL_ROOT); assert.equal(v(s[57]).col, X.COL_SCALE);
+  const s = X.widgetRecords('scalekb', X.footprint('scalekb', 6, 0), { start: 48, root: 0, scale: 1 });   // C major, one row as in Components
+  assert.equal(X.footprint('scalekb', 6, 0).h, 1);
+  assert.deepEqual([48, 49, 50, 51, 52, 53, 54, 55].map((id) => v(s[id]).num), [48, 50, 52, 53, 55, 57, 59, 60]);
+  assert.equal(Object.keys(s).length, 8, 'only its own row');
+  assert.equal(v(s[48]).col, X.COL_ROOT); assert.equal(v(s[49]).col, X.COL_SCALE); assert.equal(v(s[55]).col, X.COL_ROOT);
+  const penta = X.SCALES.findIndex(([n]) => n === 'Minor pentatonic'), q = X.widgetRecords('scalekb', X.footprint('scalekb', 7, 0), { start: 45, root: 9, scale: penta });
+  assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => q[id].length ? v(q[id]).num : null), [45, 48, 50, 52, 55, 57, null, null], 'a short scale stops at the next root');
+});
+
+test('scale keyboards are kept in record 21, as Components does', () => {
+  const rec = (p) => [...p.toks.find((t) => t.t === 'x' && t.b[0] === 0x21).b], again = (p) => X.parseSyx(X.emitSyx(p));
+  const penta = 9, pg = X.offMode(1), o = { start: 60, root: 0, scale: penta }, r = X.stampWidget(pg, 'scalekb', 2, 0, o);
+  let list = X.placeBlock([], 'scalekb', r.fp, r.ids.filter((id) => X.findCtl(pg, id).p.length), o);
+  list = X.syncScales(pg, list);
+  assert.deepEqual(rec(pg), [0x21, 0x04, 0x00, 0x09, 0x3d, 0x09], 'the bytes of the Components export TEST B');
+  let g = X.widgetGroups(again(pg));
+  assert.deepEqual(g.map((x) => [x.key, x.r, x.ids.length, x.opts.root, x.opts.scale, x.opts.start]), [['scalekb', 2, 6, 0, penta, 60]], 'read back without stored blocks');
+  // a second one; both stay
+  const o2 = { start: 50, root: 2, scale: 1 }, r2 = X.stampWidget(pg, 'scalekb', 7, 0, o2);
+  list = X.syncScales(pg, X.placeBlock(list, 'scalekb', r2.fp, r2.ids, o2));
+  assert.deepEqual(rec(pg), [0x21, 0x07, 0x00, 0x09, 0x3d, 0x09, 0x09, 0x0b, 0x01]);
+  // transposed: the same scale from a new root
+  X.transposeNotes(pg, 3); list = X.syncScales(pg, list);
+  assert.deepEqual(list.map((b) => [b.r, b.opts.root, b.opts.start]), [[2, 3, 63], [7, 5, 53]]);
+  // one note changed: that row is no scale keyboard any more
+  X.setNum(X.ctl(pg, 57), 1); list = X.syncScales(pg, list);
+  assert.deepEqual(rec(pg), [0x21, 0x04, 0x00, 0x09, 0x3d, 0x09]);
+  assert.deepEqual(list.map((b) => b.r), [2]);
+  // all gone: the plain record again
+  X.applyStarter(pg, 'off', 0); assert.deepEqual(X.syncScales(pg, []), []); assert.deepEqual(rec(pg), [0x21, 0x01, 0x00]);
+});
+
+test('record 21: other groups stay, unknown forms are never touched, false claims are ignored', () => {
+  const rec = (p) => [...p.toks.find((t) => t.t === 'x' && t.b[0] === 0x21).b];
+  const withRec = (b) => { const p = X.offMode(1); p.toks.find((t) => t.t === 'x' && t.b[0] === 0x21).b = Uint8Array.from(b); return p; };
+  const o = { start: 60, root: 0, scale: 2 }, b = [{ key: 'scalekb', r: 0, c: 0, opts: o, ids: [0, 1, 2, 3, 4, 5, 6, 7] }];
+  const p = withRec([0x21, 4, 0, 4, 0x33, 0x54]); X.stampWidget(p, 'scalekb', 0, 0, o); X.syncScales(p, b);
+  assert.deepEqual(rec(p), [0x21, 7, 0, 4, 0x33, 0x54, 9, 0x51, 2]);
+  const q = withRec([0x21, 3, 7, 1, 2]); X.stampWidget(q, 'scalekb', 0, 0, o); X.syncScales(q, b);
+  assert.deepEqual(rec(q), [0x21, 3, 7, 1, 2], 'an unknown form');
+  assert.deepEqual(X.scaleGroups(withRec([0x21, 10, 0, 9, 0x51, 2, 9, 0x5a, 1, 9, 0x51, 99])), [], 'rows that are Off, a wrong pad, an unknown scale');
 });
 
 test('stamping widgets onto a blank and a filled mode', () => {
@@ -629,4 +675,151 @@ test('GLB pads: lit by a note or CC from the Launchpad on any channel', () => {
     assert.ok(ks.includes(X.padKey(glob, 36)), 'GLB pad matches channel ' + ch);
     assert.equal(ks.includes(X.padKey(fixed, 36)), ch === 5, 'a CH05 pad only on channel 5');
   }
+});
+
+test('live keys: CC 7 lights CC pads and faders with number 7, never the pads of note 7 (G-1)', () => {
+  const note = { type: 1, glob: false, ch: 1 }, cc = { type: 2, glob: false, ch: 1 }, ccg = { type: 2, glob: true, ch: 1 };
+  assert.equal(X.padKey(note, 7), '1:7');
+  assert.equal(X.padKey(cc, 7), 'c1:7');
+  const fromCC = X.liveKeys(1, 7, true), fromNote = X.liveKeys(1, 7);
+  assert.ok(fromCC.includes(X.padKey(cc, 7)) && fromCC.includes(X.padKey(ccg, 7)), 'a CC reaches CC pads (fixed and GLB)');
+  assert.ok(!fromCC.includes(X.padKey(note, 7)), 'a CC does not light a note pad');
+  assert.ok(fromNote.includes(X.padKey(note, 7)) && !fromNote.includes(X.padKey(cc, 7)), 'a note does not light a CC pad');
+});
+
+// Mode map (modeMapSVG): a printable card drawn only from the mode's own bytes.
+// A small well-formedness check: every tag closes in order, attributes are quoted, text has no bare < or &.
+function wellFormed(svg) {
+  const stack = []; const re = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>|<!--[\s\S]*?-->|([^<]+)|(<)/g; let m;
+  while ((m = re.exec(svg))) {
+    if (m[6]) return 'a < that starts no tag at ' + m.index;
+    if (m[5] != null) { if (/&(?!(amp|lt|gt|quot|#\d+);)/.test(m[5])) return 'a bare & in text: ' + m[5]; continue; }
+    if (!m[2]) continue;
+    if (m[1]) { if (stack.pop() !== m[2]) return 'unbalanced </' + m[2] + '>'; }
+    else if (!m[4]) stack.push(m[2]);
+  }
+  return stack.length ? 'unclosed <' + stack.join('><') + '>' : true;
+}
+const countOf = (s, x) => s.split(x).length - 1;
+
+test('mode map: one mode as a valid SVG card with its name, slot, notes, CCs, programs and faders', () => {
+  const pg = X.applyStarter(X.blankMode(3), 'hybrid', 0);   // drum banks left, 4 vertical faders right (CC 1–4)
+  pg.name = 'Beats & Bass';
+  X.ctl(pg, 0).p = Uint8Array.from([2, 5, 0, 4 | X.TOGGLE, 0, 0, 20, 127]);   // top left: CC 20, channel 5, toggle
+  X.ctl(pg, 1).p = Uint8Array.from([3, 9, 0, 1, 0, 0, 0, 7]);                  // PC 7, channel 2
+  const f = X.findCtl(pg, X.PADS + 5); f.p[4] |= 1;                            // fader 6 bipolar
+  const svg = X.modeMapSVG([{ p: pg, slot: 3 }], { set: 'Live <set>' });
+  assert.equal(wellFormed(svg), true);
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 \d+ \d+"/);
+  assert.ok(svg.endsWith('</svg>'));
+  assert.ok(svg.includes('Beats &amp; Bass'), 'the mode name, escaped');
+  assert.ok(svg.includes('LIVE &lt;SET&gt;  ·  CUSTOM 3'), 'the set name and the slot');
+  assert.ok(svg.includes('data-slot="3"'));
+  assert.ok(svg.includes('>C2<') && svg.includes('>36 · CH01<'), 'note 36 is C2 (60 = C4), with its number and channel');
+  assert.ok(svg.includes('>CC20<') && svg.includes('>CH05<') && svg.includes('>TOG<'), 'a CC pad with channel and toggle mark');
+  assert.ok(svg.includes('>PC07<') && svg.includes('>CH02<'), 'a program change pad');
+  assert.equal(countOf(svg, '<g class="pad'), 32, 'the four fader columns cover their pads');
+  assert.equal(countOf(svg, '<g class="fader"'), 4, 'four fader strips');
+  for (const cc of ['CC01', 'CC02', 'CC03', 'CC04']) assert.ok(svg.includes('>' + cc + '<'), cc);
+  assert.ok(svg.includes('>0–127<'), 'the fader range');
+  assert.equal(countOf(svg, 'class="centre"'), 1, 'a centre line on the bipolar fader only');
+  assert.ok(svg.includes('>On colour<') && svg.includes('>' + X.activeColour(pg) + '<'), 'the On colour');
+  assert.ok(!/label|<foreignObject/i.test(svg.replace(/aria-label/g, '')), 'no custom labels, plain SVG');
+});
+
+test('mode map: horizontal faders, other note names, light theme for print, and the set overview', () => {
+  const h = X.applyStarter(X.blankMode(2), 'hfaders', 3);
+  const svg = X.modeMapSVG([{ p: h, slot: 2 }], { theme: 'light', noteName: (n) => 'n' + n });
+  assert.equal(wellFormed(svg), true);
+  assert.equal(countOf(svg, '<g class="fader"'), 8);
+  assert.equal(countOf(svg, '<g class="pad'), 0, 'every row is a fader');
+  assert.ok(svg.includes('>CC01 · CH04<'), 'a horizontal strip names CC and channel on one line');
+  assert.ok(svg.includes('fill="#ffffff"') && !svg.includes('#15171a'), 'white paper, no dark background');
+  const k = X.modeMapSVG([{ p: X.blankMode(1), slot: 1 }], { noteName: (n) => 'n' + n });
+  assert.ok(k.includes('>n36<'), 'the page passes its own note names (setting 60 = C3)');
+
+  const set = [X.blankMode(1), X.offMode(2), h, X.applyStarter(X.blankMode(4), 'drum', 9)];
+  assert.deepEqual(set.map(X.modeUsed), [true, false, true, true], 'an all-off mode is not in use');
+  const items = set.map((p, i) => ({ p, slot: i + 1 })).filter((x) => X.modeUsed(x.p));
+  const sheet = X.modeMapSVG(items, { set: 'Gig', theme: 'dark' });
+  assert.equal(wellFormed(sheet), true);
+  assert.equal(countOf(sheet, '<g class="card"'), 3);
+  assert.ok(sheet.includes('set map · Gig') && sheet.includes('>3 Custom modes<'));
+  assert.ok(!sheet.includes('data-slot="2"'), 'the empty mode is left out');
+  const size = (s) => /viewBox="0 0 (\d+) (\d+)"/.exec(s).slice(1).map(Number);
+  const [w, hh] = size(sheet);
+  assert.ok(w < hh, 'up to four modes: two columns, a portrait sheet');
+  const all = X.modeMapSVG([1, 2, 3, 4, 5].map((n) => ({ p: X.blankMode(n), slot: n })), {});
+  const [w5, h5] = size(all);
+  assert.equal(countOf(all, '<g class="card"'), 5);
+  assert.ok(w5 > h5, 'five to eight modes: four columns, a landscape sheet');
+});
+
+// Widget groups on the grid (widgetGroups): faders, placed blocks, and blocks recognised in imported .syx data.
+const reread = (pg) => X.parseSyx(X.emitSyx(pg));   // as a file: only the bytes come back
+const keysOf = (gs) => gs.map((g) => g.key + '@' + g.r + ',' + g.c).sort();
+
+test('widgets: faders come from records 64–71, with their direction and bipolar flag', () => {
+  const v = X.applyStarter(X.blankMode(1), 'faders', 0); X.findCtl(v, X.PADS + 2).p[4] |= 1;
+  const gv = X.widgetGroups(reread(v));
+  assert.equal(gv.length, 8);
+  assert.deepEqual([gv[0].key, gv[2].key], ['vfader', 'vfaderb']);
+  assert.deepEqual({ r: gv[2].r, c: gv[2].c, w: gv[2].w, h: gv[2].h, ids: gv[2].ids }, { r: 0, c: 2, w: 1, h: 8, ids: [X.PADS + 2] });
+  assert.equal(X.widgetLabel(gv[2]), 'Vertical Bipolar Fader');
+  const h = X.widgetGroups(reread(X.applyStarter(X.blankMode(1), 'hfaders', 0)));
+  assert.deepEqual([h[0].key, h[0].w, h[0].h, h[5].r], ['hfader', 8, 1, 5]);
+});
+
+test('widgets: 4×4 drum grids and 8×2 piano rows are recognised in .syx data', () => {
+  const drum = X.widgetGroups(reread(X.applyStarter(X.blankMode(1), 'drum', 9)));
+  assert.deepEqual(keysOf(drum), ['drum@0,0', 'drum@0,4', 'drum@4,0', 'drum@4,4']);
+  const bl = drum.find((g) => g.r === 4 && g.c === 0);
+  assert.deepEqual(bl.opts, { start: 36, col: 13, ch: 9 });
+  assert.equal(bl.ids.length, 16); assert.equal(X.widgetLabel(bl), 'Drum Grid (4×4)');
+  const keys = X.widgetGroups(reread(X.applyStarter(X.blankMode(1), 'keys', 0)));
+  assert.deepEqual(keysOf(keys), ['chrom@0,0', 'chrom@2,0', 'chrom@4,0', 'chrom@6,0']);
+  const k = keys.find((g) => g.r === 6);
+  assert.deepEqual(k.opts, { start: 36, col: 2, rootCol: 9, sharpCol: 45, ch: 0 });
+  assert.equal(k.ids.length, 13, '8 white keys and 5 black keys');
+  const hy = X.widgetGroups(reread(X.applyStarter(X.blankMode(1), 'hybrid', 0)));
+  assert.deepEqual(keysOf(hy), ['drum@0,0', 'drum@4,0', 'vfader@0,4', 'vfader@0,5', 'vfader@0,6', 'vfader@0,7']);
+  // not recognised: a plain chromatic grid, a broken keyboard, a drum grid with one pad on another channel
+  assert.deepEqual(X.widgetGroups(X.blankMode(1)), []);
+  const broken = X.applyStarter(X.blankMode(1), 'keys', 0); X.ctl(broken, 57).p = new Uint8Array(0);   // a white key of the bottom row off
+  assert.deepEqual(keysOf(X.widgetGroups(reread(broken))), ['chrom@0,0', 'chrom@2,0', 'chrom@4,0']);
+  const d2 = X.applyStarter(X.blankMode(1), 'drum', 0); X.setChannel(X.ctl(d2, 56), 5);
+  assert.equal(X.widgetGroups(reread(d2)).length, 3);
+});
+
+test('widgets: placed blocks are tracked on placement and dropped when an edit breaks them', () => {
+  const pg = X.applyStarter(X.blankMode(1), 'off', 0);
+  let list = [];
+  const place = (key, r, c, o = {}) => { const res = X.stampWidget(pg, key, r, c, o); const live = res.ids.filter((id) => X.findCtl(pg, id).p.length); list = X.placeBlock(list, key, res.fp, live, o); return res; };
+  place('scalekb', 1, 0, { root: 2, scale: 1, start: 50 });
+  place('drum', 4, 4);
+  place('note', 7, 0);   // one pad: no block of its own
+  assert.deepEqual(list.map((b) => b.key), ['scalekb', 'drum']);
+  let gs = X.widgetGroups(pg, list);
+  assert.deepEqual(keysOf(gs), ['drum@4,4', 'scalekb@1,0']);
+  assert.equal(gs.find((g) => g.key === 'scalekb').auto, false, 'a placed scale keyboard is remembered, not guessed');
+  place('chrom', 1, 0);   // overlaps the scale keyboard: it goes
+  assert.deepEqual(list.map((b) => b.key), ['drum', 'chrom']);
+  X.ctl(pg, 63).p = new Uint8Array(0);   // a pad of the drum grid set to Off
+  gs = X.widgetGroups(pg, list);
+  assert.deepEqual(keysOf(gs), ['chrom@1,0'], 'the drum grid is no longer whole');
+  assert.equal(X.keepBlocks(pg, list).length, 1);
+  assert.deepEqual(X.keepBlocks(pg, [{ key: 'nope', r: 0, c: 0, ids: [1, 2] }, null]), [], 'unknown entries are ignored');
+  const sb = X.starterBlocks(X.applyStarter(X.blankMode(1), 'drum', 0));
+  assert.deepEqual(sb.map((b) => b.key), ['drum', 'drum', 'drum', 'drum']);
+});
+
+test('widgets: single pads are named by type; an unknown type is kept byte for byte', () => {
+  assert.deepEqual([1, 2, 3, 0].map((type) => X.padWidgetName({ type })), ['MIDI Note', 'CC Button', 'Program Change', '']);
+  assert.equal(X.padWidgetName({ type: 5 }), 'Other (kept as is)');
+  const f = componentsFile({ ctl: (id) => (id === 9 ? [5, 21, 0, 0, 1, 2, 3, 4, 5] : []) });
+  const pg = X.parseSyx(f);
+  assert.equal(X.view(X.findCtl(pg, 9).p).type, 5);
+  assert.deepEqual(X.widgetGroups(pg), []);
+  assert.deepEqual([...X.emitSyx(pg)], [...f], 'the unknown record comes back as it was');
+  assert.ok(!Object.values(X.WIDGETS).some((w) => /keystroke/i.test(w.name)), 'no Custom Keystroke widget');
 });

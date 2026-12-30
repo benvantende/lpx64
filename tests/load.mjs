@@ -15,11 +15,13 @@ const names = `MidiCore, createPacer, createMockTransport,
   COL_ROOT, COL_SCALE, COL_DIM, SEQ_WIDTH, NOTE_OCT0, s7, u7, decodeScaleDef, encodeScaleDef, matchPreset, defaultNoteCfg, noteModeMsg, noteCfgMsg, noteNavMsg, parseNoteMode, parseNoteCfg, scaleIv, noteBase, noteGrid,
   LIB_V, libName, setRecord, modeRecord, checkRecord, makeLibrary, readNoteMode, FILL_DIRS, seqOrder, seqValues, eqBytes, makeHistory, gridAt, navStep, DOC_LAYOUTS,
   vertical, setVertical, faderPads, activeFaders, covered, padNo, signature, offMode, blankMode, STARTERS, applyStarter, makeZip, readZip,
-  projectTargets, projectQLinks, qlinkText, parseXmm, chooseXmm, opzLabel, xdLabel, ccTarget, defaultSettings, normSettings,
+  PAL, palRgb, modeUsed, modeMapSVG, OTHER_TYPE, padWidgetName, widgetLabel, faderGroups, keepBlocks, detectBlocks, layoutGroups, scaleAt, scaleGroups, syncScales, widgetGroups, placeBlock, starterBlocks, defaultSettings, normSettings,
   sx, isLpx, INQUIRY, parseInquiry, LAYOUT, layoutOfSlot, slotOfLayout, msgLayout, askLayout, parseLayout,
   HWCMD, defaultHw, hwSet, hwAsk, hwReply, sleepMsg, hex,
-  portRank, pickPort, fromLpx, identify, askLayoutNow, readSetting, readHardware, readMode, writeMode, ccMessages, sendPaced, makePollGate, softReconnect`;
-export const X = new Function(`${midiCore}\n${core}\n${midiPart}\nreturn { ${names} };`)();
+  portRank, pickPort, fromLpx, identify, askLayoutNow, readSetting, readHardware, readMode, writeMode, makePollGate, softReconnect`;
+// offMode (every pad and fader off) is a test fixture only: the page itself has no use for it.
+const fixtures = 'const offMode = (n) => shell("Custom " + n, () => null, false);';
+export const X = new Function(`${midiCore}\n${core}\n${fixtures}\n${midiPart}\nreturn { ${names} };`)();
 
 // A mode file in the shape Novation Components saves (header, name, 21 record, 72 records, settings pairs).
 export function componentsFile({ name = 'Test', slot = 0x7f, cmd = 0x45, rec21 = [0x00], pairs = [[0, 0x15], [1, 0x15], [2, 0], [6, 0], [7, 0], [8, 0], [5, 0], [4, 0x42]], ctl = () => [] } = {}) {

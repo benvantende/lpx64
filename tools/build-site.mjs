@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the web app (GitHub Pages) into a folder:
 //   node tools/build-site.mjs [dir]      (default: site/)
-// index.html is the normal build (four plain modes, no personal content), plus the
+// index.html is the normal build (eight plain modes, no personal content), plus the
 // manifest, the icons and a service worker whose cache is named after the build's version,
 // so every new build is offered as "A new version of lpx64 is ready".
 import fs from "node:fs";

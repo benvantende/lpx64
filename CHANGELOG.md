@@ -1,15 +1,41 @@
 # Changelog
 
-## Unreleased: v2.2, widgets (December 2026)
+## v2.2, widgets (30 December 2026)
 
-- **Widgets and Edit tabs** in the side panel, as in Novation Components. Widgets: Vertical / Horizontal Unipolar / Bipolar Fader, Chromatic Keyboard (8×2, white keys below, black keys above), Scale Keyboard (8×2, 16 notes of the scale, roots in their own colour), Drum Grid (4×4, 16 notes from the bottom left), MIDI Note, CC Button (first free CC from 20) and Program Change. The × in the Edit header goes back to Widgets; clicking a pad opens Edit.
+- **Read slot and Read all read the right mode.** They asked with the slot number, but the Launchpad expects its layout number (`04`–`0B` for Custom 1–8). So Custom 5–8 came back as Custom 1–4, and Custom 1–4 as other, empty or built-in modes. **Undo send** and the check after sending used the same reading. An answer that belongs to another slot is now refused.
+- **Sending no longer skips a mode when only its settings differ** (colour when pressed, arrow buttons, scale of a Scale Keyboard). lpx64 said the slot already held the mode, and nothing was sent. The check after sending now compares the settings too.
+- **Scale Keyboards are kept in the `.syx` file, the way Components does it** (record `21`: the pad it starts on and the scale number). One from a Components file opens as a whole block with its root, scale and octave, and one placed in lpx64 is written the same way. The pads decide: when a note in the row is changed so it no longer plays the scale, it becomes loose pads and its entry goes. Other entries in that record are left as they are. A transposed Scale Keyboard now shows its new root.
+- **Disconnect:** the connection light (the green dot with "Launchpad X") is a button: click it to disconnect, so Novation Components or another program can use the Launchpad; click it again (or **Connect**) to connect. While disconnected nothing is asked or sent and the MIDI ports are closed. It is remembered: the web app doesn't connect by itself until you connect again.
+- **Scale Keyboard is one row, as in Components** (was two): up to 8 notes from the root to the next root, so rows of different octaves line up. A scale with fewer than 7 notes stops at the next root and leaves the last pads Off (the same as a Components export).
+- **Fixed: faders shown at maximum when a mode opens.** The Launchpad can't be asked where its faders are, and lpx64 lit all 8 pads until the first value came in, while on the hardware they were at their minimum. A fader whose position isn't known yet is now drawn at rest: at its minimum, or in the middle for a bipolar one. Changing Note mode no longer makes lpx64 forget the fader positions it knows.
+- **Fixed: note pads flashing by themselves.** A CC from the Launchpad (a fader moving, CC 7) also lit the pads of the note with the same number (G-1 = note 7), because notes and CCs shared one key; they fade out again, so they kept flashing. A CC now lights only CC pads and faders, and a note only note pads.
+- **Copy MIDI trace** also lists the last 80 notes, CCs and pressure messages, sent and received, each with its port (the trace kept SysEx only, so a pad that lit by itself left no clue where its note came from).
+- **Widgets on the grid, as in Novation Components:**
+  - **Labels:** the pads keep their note, CC and channel text by default. The **Labels** button (tag icon) above the grid turns it off for plain colour squares, as in Components; clicking a pad shows all its values in the Edit tab as before.
+  - **Outlines:** each widget has a faint rounded outline. Faders are drawn as their 8 pads in the fader's colour inside one outline (instead of a solid bar); when the Launchpad sends a value, they light up to it (a bipolar fader from the middle).
+  - **Hover:** a crisp frame around the whole widget and its name floating on top: *Vertical / Horizontal Unipolar / Bipolar Fader*, *Drum Grid (4×4)*, *Chromatic Keyboard*, *Scale Keyboard*, or for a single pad *MIDI Note*, *CC Button*, *Program Change*.
+  - **Selecting:** a click selects the whole widget and keeps it framed (the Edit tab shows the whole-block controls); a click on a pad inside the selected widget, an Alt-click or a double-click picks just that pad. Shift-click and Shift-drag work as before.
+  - **Remembered:** widgets placed from the Widgets tab or made by a starter are kept with the mode in the session and in the library (Save set, Save mode), not in the `.syx` file (except Scale Keyboards, see above). A widget is dropped when one of its pads is set to Off or another widget is placed over it.
+  - **Recognised in imported files:** faders, 4×4 drum grids (16 notes counting up from the bottom left, one channel) and 8×2 piano rows (white keys from a C, the black keys above) get their outlines too, and their whole-block controls.
+  - No Custom Keystroke widget. A pad type lpx64 doesn't know is shown as **Other (kept as is)**, and its bytes are kept exactly.
+- **Mode map…** (in the header, beside Export): a desk reference card for when the Launchpad is unplugged, drawn only from the mode itself (no labels of its own).
+  - **Current mode:** a large 8×8 card with the set name, slot, mode name and On colour. **Full set overview:** every Custom mode that has pads or faders, on one sheet.
+  - Each pad: its palette colour with readable text, note name and number (or CC / PC number), channel (or GLB), pad number, and a **TOG** or **TRG** mark. Faders are strips across their column or row, with CC, channel, range and a dashed centre line when bipolar. The footer names the mode's arrow buttons.
+  - **Dark** for a screen or tablet, **Light (print)** for paper: white, crisp outlines, the colour as a band on each pad, so it saves ink. **Download SVG**, **Download PNG** (twice the size) and **Print** (only the map is printed, portrait or landscape to fit). The last choices are remembered.
+- **lpx64 is a standalone setup editor and librarian now: everything left over from xl3mode's live companion is gone.**
+  - No MPC projects (`.xpj`) or MIDI Learn maps (`.xmm`): no dropping them on the page, no "what this CC drives" in the side panel and hover texts, no white target dots on pads, no project marks on faders, and no sending of project values to the Launchpad.
+  - No built-in OP-Z or Minilogue XD maps.
+  - lpx64 no longer asks the Launchpad for its Programmer / Live setting (`0Eh`) on connecting: nothing in lpx64 uses it.
+  - A saved session from an earlier version still opens; the project details it holds are ignored and dropped at the next save.
+  - `tools/build.mjs` keeps `--example` and `--out`; `--project` and `--xmm` are gone, and with them `tests/targets.test.mjs`.
+- **Widgets and Edit tabs** in the side panel, as in Novation Components. Widgets: Vertical / Horizontal Unipolar / Bipolar Fader, Chromatic Keyboard (8×2, white keys below, black keys above), Scale Keyboard (8×1, up to 8 notes of the scale, roots in their own colour), Drum Grid (4×4, 16 notes from the bottom left), MIDI Note, CC Button (first free CC from 20) and Program Change. The × in the Edit header goes back to Widgets; clicking a pad opens Edit.
 - **Placing:** click a widget and then a pad (its top-left corner; the block is kept on the grid), or drag it onto the grid. A dashed outline shows the footprint while you aim; red when a fader would run the other way than the mode's faders (a Launchpad X mode has one fader direction), and placing is then refused with a message. Esc or a second click on the widget cancels. A placement is one Ctrl+Z step; a fader under a new block is removed. The starters stay as full-grid presets.
 - **Block controls:** with a placed keyboard, scale keyboard or drum grid selected, the Edit tab re-lays the whole block: start note (note + octave), or root, scale and octave, and its pad, root and black-key colours. Channel, behaviour and aftertouch apply to all its pads. lpx64 remembers the blocks until the page is closed (a .syx file has no blocks, only pads).
 - **Note + octave** instead of a number for note pads (60 = C4), the MIDI number shown beside them; with several pads, changing the note keeps each pad's octave and the other way round.
 - **On colour** (the pressed colour of the whole mode) moved from the side panel to a swatch button below the grid, with its own picker.
 - **Quick colours:** colour pickers open with 30 swatches (Off, white, each colour family bright and light), with **All 128 colours** one click away; "Used in this mode" and **Apply to all pads with this colour** stay.
 - **On colour and arrow buttons go to the Launchpad by themselves** when it shows the mode being edited (as transpositions do); otherwise Send mode to LPX.
-- **Launchpad arrow buttons** (Up / Down: octaves, Left / Right: semitones) are whole-mode settings: they sit in **Mode settings** (the sliders button above the grid), so they stay when a pad is removed and don't clutter the grid. Starters set them: on for keys and scales, off for drum racks, faders and All pads Off (also Clear mode). Below the grid only the On colour remains.
+- **Launchpad arrow buttons** (Up / Down: octaves, Left / Right: semitones) are whole-mode settings: they sit in **Mode settings** (the sliders button above the grid), so they stay when a pad is removed and don't clutter the grid. Starters set them: on for keys and scales, off for drum racks, faders and Blank grid (also Clear mode). Below the grid only the On colour remains.
 - **Remove** at the bottom of the Edit tab sets the selection to Off (as Delete / Backspace).
 - **Note mode with the real Launchpad X (from the owner's trace):**
   - The Device Inquiry answer `03 01` is recognised, so the bar shows the firmware again (lpx64 expected `13 01`).
@@ -21,9 +47,12 @@
   - **Copy MIDI trace** keeps up to 32 bytes of each message (was 14), and adds the Note mode settings.
 - **Note and Custom above the grid are clickable:** H6 (Note) opens Note mode and H7 (Custom) the last Custom mode, as in Mode Select; the Launchpad follows.
 - **Note mode pads clicked in lpx64 light on the Launchpad** (when it shows Note mode): the note goes out on the Note mode channel, and the note off on release.
-- **On colour in Note mode:** the swatch below the grid also shows in Note mode. It sets the colour pressed pads show on screen and the colour clicked pads light in on the Launchpad (kept in this browser). The Launchpad's own colour for pads pressed on it in Note mode has no known message, so it stays as it is.
+- **Note mode is a live preview:** no button below the grid; changes in the Note mode panel go to the Launchpad at once (layout confirmed on the hardware).
+- **Blank grid** is the first choice under **Starter…**: every pad off, to build a mode from widgets (the same as Clear mode).
+- **Tidier names and sidebar:** the set name is a sidebar header (a small SET label, the name below it; double-click or hold to rename a saved set in the library, or to save a new one). The mode name is a bold title on a slim line of its own above the grid ("1 · name", renamed in place), so a 16-character name never squeezes the toolbar and **Starter…** stays readable. The sidebar's library buttons sit on an even grid under a divider, **New empty set** across the full width.
+- **Note mode colours:** pressed pads show green on screen, and pads clicked in lpx64 light green on the Launchpad. There are no colour settings for Note mode: the Launchpad's Note mode pad colours are fixed in its firmware.
+- Confirmed on the hardware: Layout (Chromatic / Scale) set in lpx64 reaches the Launchpad. Its Note mode pad colours can't be changed (firmware).
 - **Pads play like keys, the same in Custom modes as in Note mode:** a click plays the pad and lights it (and the same notes), and holding the mouse button (or a finger) while moving across the pads plays each one you reach and releases the one you leave, with or without the sound preview. The clicked pad is still the one the Edit tab shows, but without a frame: the white selection frame only shows for several pads (Shift-click, or Shift-drag for a rectangle; plain dragging no longer selects) and after moving with the arrow keys.
-- **Note mode colours are editable:** below the grid in Note mode, next to On colour: **Root**, **Scale** and **Other** (notes outside the scale; off = dark). They are lpx64's own, kept in this browser: the Launchpad's Note mode messages carry no colours, so the Launchpad keeps its own.
 - **One press behaviour for every mode:** Note mode and Custom modes now light and fade pressed pads the same way, from one setting (`PRESS`: fade 1.2 s, CC pads lit 0.6 s). A fade no longer stops when the grid is redrawn (Note mode redrew it every 1.5 s, which cut its fades short), and CC pads fade out too instead of going dark at once.
 - The connection line says just "Launchpad X", without the firmware number (still in Copy MIDI trace).
 - **GLB pads light when played:** a pad set to the Launchpad's global channel (GLB) now lights on screen whichever channel its note or CC arrives on (the global channel can't be read from the Launchpad).
@@ -42,7 +71,7 @@
 - **Waking:** any click or key in lpx64 now wakes the Launchpad's lights, also when lpx64 didn't put it to sleep itself or was reloaded since (at most once every 10 seconds).
 - **Copy MIDI trace** (was Copy SysEx trace) now sits at the top of the settings panel.
 
-## Unreleased: v2.1, Note mode, library and editing (December 2026)
+## v2.1, Note mode, library and editing (December 2026)
 
 **Send mode to LPX** (v2's write with `7F`) is confirmed working on the hardware.
 
@@ -125,7 +154,7 @@ Fixes and polish:
 - Full screen is removed.
 - Long jobs (Read all, Send all) show a thin progress bar in the message bar.
 
-## Unreleased: first version (December 2026)
+## First version (December 2026)
 
 - Single-file editor `lpx64.html`, built from `src/editor.html`, plus an installable web app (`tools/build-site.mjs`). Modelled on xl3mode.
 - Four Custom modes and a Note mode preview. 8×8 pad grid in the Novation palette, with note names or `CC07·CH05`.
