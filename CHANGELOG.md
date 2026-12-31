@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.3 (31 December 2026)
+
+- **Message bar on or off:** the speech bubble next to Sleep shows or hides the bar with messages. The button is lit while the bar is shown, and lpx64 remembers your choice. With the bar hidden, problems (red) still show, until the next message. There is also less space around the bar.
+- **The Launchpad on screen looks like the real one:** a square black controller, square pads and buttons, the tilted square in the middle, the lpx64 word mark in greys in the top right corner, and pads lit from behind (a bright middle, a milky edge). Off pads are grey rubber. The page behind it is slate grey, so the Launchpad and the coloured areas stand out.
+- **A colour for each area:** Files blue, Launchpad and Read teal, Send orange, Mode Select violet, Library yellow, the mode tools and the side panel green. Each area is a tinted box, most with a name, and its main button is solid. The "not saved" dot is now yellow, like the Library; the "not sent" arrow is orange, like Send. The buttons in the top bar are shorter: **Open / Import**, **Export mode**, **Export set**.
+- **Fixed: Sequential in Note mode with a scale.** lpx64 sent 8 for it, but the Launchpad uses the number of notes in the scale, so every row starts an octave higher with the root on the left. The list now follows the scale, and the screen draws exactly the overlap the Launchpad reports.
+- **No mode name above the grid any more:** Mode Select already shows it, and the pads move up. Rename a mode in Mode Select: double-click it, hold it, or press F2.
+- **Shorter tooltip in Mode Select:** only the number and the name of the mode. The manual explains the marks.
+- **Clearer widget cards:** white names and brighter icons on near-black cards. A fader that runs the other way than the mode's faders has a dashed grey card instead of a faded one.
+- **Fields and drop-down lists in the house style**, as in 80smaster: our own list instead of the browser's, with "Type to find" in long lists. The mouse wheel changes a list only after you clicked it.
+- **Launchpad bar:** Read slot now comes before Read all, a line separates reading from sending, and the buttons are called **Send mode** and **Send set** (was "Send mode to LPX" and "Send set to LPX").
+- **"Not sent" arrow in Mode Select:** an orange up arrow beside a mode that differs from what lpx64 last sent to or read from that slot. It goes away when the mode is sent, or when the slot is read. The dot still means "not saved". A slot lpx64 never sent to or read shows no arrow; **Read all** fills that in.
+
 ## v2.2.1 (30 December 2026)
 
 - **New Scale Keyboards are pink and cyan (94 and 36), as in Components.** With the old colours (53 and 37) Components showed the row grey, although it did recognise the Scale Keyboard. Saved modes keep their colours; on the Launchpad both light.

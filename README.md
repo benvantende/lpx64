@@ -20,7 +20,7 @@
 - **Edit several pads at once:** Shift-click, Shift-drag a rectangle (or Shift+arrow keys); change message, channel, behaviour or colour for all of them, or number them in one go with **Fill sequential**.
 - **Undo and redo** every edit (Ctrl+Z, Ctrl+Shift+Z), copy and paste a pad (Ctrl+C, Ctrl+V), Delete sets it to Off.
 - **Compact side panel:** short number fields and a channel chip (`CH 01`, or `GLB`): click it for 1–16, or turn the mouse wheel over it.
-- **Rename a mode in place:** double-click or hold its name, above the pads or in the list.
+- **Rename a mode in place:** double-click or hold its name in the list (or press F2).
 - **Recolour all at once:** tick **Apply to all pads with this colour** under *Used in this mode*, then pick a colour. Every pad with the old colour changes, for example all the root notes or a whole drum bank.
 - **Transpose:** Up / Down / Left / Right above the pads move every note pad of the mode by an octave or a semitone, and the Launchpad follows. This works only where the mode's own arrow buttons are on (**Mode settings**, the sliders button above the grid). Starters set them: on for keys and scales, off for drum racks, faders and Blank grid.
 - **Faders:** make a column or row into a vertical or horizontal fader, unipolar or bipolar.
@@ -32,21 +32,22 @@
   - drum banks with four faders.
 - **Note mode:** the Launchpad's own keyboard (chromatic or scale, root, octave, scale, overlap, channel) is read from it and changed on it.
 - **Sound preview:** click a pad, or play the Launchpad, to hear its notes in the browser, as a soft pluck with reverb.
-- **Pad numbers** (in the hover text and the side panel): the pads are numbered 1 (bottom left) to 64 (top right), the top row of round buttons H1–H8, the right column V1–V8.
+- **Pad numbers** (in the hover text and the side panel): the pads are numbered 1 (bottom left) to 64 (top right), the top row of edge buttons H1–H8, the right column V1–V8.
 - **Three places to keep your modes, each with its own buttons:**
   - **Save set**, **Save as…**, **Save mode** and **Library…** keep named sets and single modes in this browser.
   - **Open / Import** and **Export mode / Export set** read and write `.syx` and `.zip` files on any drive. Components opens these `.syx` files too, and unknown bytes are kept, so a file comes back byte for byte.
-  - **Send mode to LPX** and **Send set to LPX** write to the Launchpad itself; **Undo send** takes that back.
+  - **Send mode** and **Send set** write to the Launchpad itself; **Undo send** takes that back.
 - **Launchpad X settings:** LED brightness, LED feedback, velocity curve, aftertouch and fader velocity, read when it connects.
 - **Disconnect** by clicking the connection light, so Components or another program can use the Launchpad; click it again to connect.
 - **Sleep / Wake** and Auto sleep (anything you do in the editor wakes the lights), and **Follow mode**: the Launchpad shows the mode you click.
+- **Message bar** on or off (the speech bubble next to Sleep); problems still show.
 - **Mode map:** a reference card of the 8×8 grid, taken from the mode itself: every pad's colour, note (with its number), CC or program, channel and Toggle / Trigger mark, and the faders as strips with CC, channel, range and the centre line of a bipolar fader. One mode as a large card, or every Custom mode in use on one overview sheet; **Dark** for a screen or tablet, **Light (print)** for paper. **Download SVG**, **Download PNG** (twice the size, sharp on any screen) or **Print**.
 
 ## Getting started
 
 1. Download `lpx64.html` and open it in Chrome (or another Chromium browser). That's all. It also works from Google Drive on a Chromebook.
 2. Click **Connect** and allow MIDI with SysEx.
-3. Click a Custom mode on the left, edit its pads, then click **Send mode to LPX**.
+3. Click a Custom mode on the left, edit its pads, then click **Send mode**.
 4. Click **Save set** to keep the set in the browser, or **Export set (.zip)** for a file.
 
 Or use the web app at **https://benvantende.github.io/lpx64/** (or `./serve.sh` on http://localhost:8309), and install it from Chrome's address bar: it works offline and offers **Update now** when there is a new version.

@@ -119,7 +119,7 @@ All are `F0 00 20 29 02 0C <cmd> <data> F7`. Sending a command without data asks
 - `<mode>` 0 sets the chromatic layout's settings, 1 the scale layout's. They are kept apart; most values are shared, the width is not.
 - Octave and transposition are signed 7-bit numbers (`40h` and up are negative). **Octave 0 starts on note 36 (found on the hardware, 2026-12-18).** lpx64 first read the reference's "C2" as note 48; the owner's Launchpad X then sent 12 semitones lower than lpx64's grid for every pad. So the bottom-left pad plays 36 + 12 × octave + transposition (`NOTE_OCT0`). Below octave −3 the bottom rows fall under note 0.
 - Transposition runs from −12 to +12 and is also the root of the scale: Left / Right on the Launchpad.
-- Width is the number of pads in a row that don't repeat the row below: 2–5 fingers. **Sequential isn't documented:** lpx64 guesses 8, and shows any other value it reads as "Other".
+- Width is the number of pads in a row that don't repeat the row below: 2–5 fingers. **Sequential** (not documented) is the number of notes in the scale: the owner's Launchpad answered `07` in a 7-note scale (2026-12-30), so each row starts an octave higher. In a 5-note scale it is the same as 5 fingers. In the chromatic layout lpx64 uses 8, still a guess. The width is taken literally: with `08`, sent by lpx64, in C# Major the bottom row played 37 39 41 42 44 46 48 49 and the next rows started on 51 and 65 (8 scale steps apart).
 - Scale type 0 is followed by one byte, a preset 0–15. Scale type 1 is followed by 11 bytes.
 - **Seen on the owner's Launchpad X (trace, 2026-12-18):** `15` answers `F0 00 20 29 02 0C 15 00 F7` (9 bytes). `16` answers in **25 bytes**: `F0 00 20 29 02 0C 16 00 7E 00 00 04 01 00 … F7`, that is mode 0, octave `7E` = −2 (C0 in Novation's names, note 24), transposition 0, channel 1, width 4, **scale type 1** and 11 scale bytes, even with a preset scale. The trace stopped after the first scale byte (`00`), so what the 11 bytes hold is not yet seen: either a flag for each note 1–11 semitones above the root, or the scale's steps from the root (0, 2, 3 …) with padding. lpx64 reads both (`decodeScaleDef`: all bytes 0 or 1 = flags), matches the scale to the 16 presets so the Scale list shows its name, and once the Launchpad has answered in this form, sends scales back in the same form (`noteCfgMsg` with `fmt`). The trace now keeps 32 bytes of each message, so the next trace shows all 25: **to check**.
 - Owner's trace, 2026-12-18 (firmware 0422): the reply `16 01 00 00 00 04 01 00 01 01 00 01 00 01 01 00 01 00` = Scale, octave 0, root C, channel 1, 4 fingers, scale type 1 and eleven **flags** for the semitones 1–11 above the root (`00 01 01 00 01 00 01 01 00 01 00` = Natural minor): the mask reading is confirmed.
@@ -141,7 +141,7 @@ All are `F0 00 20 29 02 0C <cmd> <data> F7`. Sending a command without data asks
 
 In order of importance. Until a point is checked, read "guess" as "may not work". After each test, **Copy MIDI trace** in the gear panel and keep it with a note of what you did.
 
-1. **Send mode to LPX (v2 write):** confirmed by the owner on 2026-12-18: the mode lands in the chosen slot. Still worth noting: which bytes the Launchpad answers with (the message says "the Launchpad X answered …").
+1. **Send mode (v2 write):** confirmed by the owner on 2026-12-18: the mode lands in the chosen slot. Still worth noting: which bytes the Launchpad answers with (the message says "the Launchpad X answered …").
 2. **Custom 5–8:** layouts, reading and sending confirmed by the owner (2026-12-30).
 3. **Ports:** the names Chrome shows (gear panel), on Linux, the Chromebook and Windows. Does lpx64 pick the MIDI port by itself?
 4. **Device Inquiry and settings:** does the bar say "Launchpad X (firmware …)"? Which digits does firmware 2.0 report? Does the gear panel say "Read from the Launchpad"?
@@ -155,7 +155,7 @@ In order of importance. Until a point is checked, read "guess" as "may not work"
     - Does the panel show what the Launchpad shows?
     - On the Launchpad, pick Major in Scale Select and click **Read from the Launchpad**. Does lpx64 say Major? If it says Natural minor, the preset order is the Reference's (Major first) and SCALES has to be reordered.
     - Is the bottom-left note right?
-    - What number does Sequential give?
+    - Sequential in a scale: confirmed, the number of notes in the scale (2026-12-30). In the chromatic layout: still to read. Major picked on the Launchpad reads as Major too; that comes from the eleven flags, so it says nothing about the preset order, which only counts when lpx64 has to send a scale as a preset number (it has not read the Launchpad yet).
 12. **Arrow buttons:** in Note mode and in a Custom mode (with **Up / Down shift octaves** on), press Up on the Launchpad. In a Custom mode nothing is sent, so the screen can't follow (2026-12-30). Up and Down work in a scale mode, not in a drum layout (2026-12-30).
 
 Exports from Components that would confirm 6–9 at once:

@@ -401,8 +401,16 @@ test('note mode: the grid, chromatic and scale, rows by width, sequential', () =
   assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63].map((id) => g[id].n), [36, 38, 40, 41, 43, 45, 47, 48]);
   assert.equal(g[48].n, 45, 'next row: 5 scale steps up (A)');
   assert.ok(g.every((x) => x && x.in), 'scale mode shows only scale notes');
-  g = X.noteGrid({ ...c, scale: true, width: X.SEQ_WIDTH });
-  assert.equal(g[48].n, 48, 'sequential scale: the next row starts an octave up');
+  // Sequential in a scale: as many steps as the scale has notes (the owner's Launchpad gives 7 in a 7-note scale)
+  const seq = (o) => X.seqWidth({ ...c, scale: true, ...o });
+  assert.deepEqual([seq({}), seq({ preset: 9 }), seq({ preset: 7 }), X.seqWidth(c)], [7, 5, 8, X.SEQ_WIDTH]);
+  g = X.noteGrid({ ...c, scale: true, width: 7 });
+  assert.deepEqual([g[56].n, g[48].n, g[40].n], [36, 48, 60], 'every row starts an octave higher');
+  assert.equal(X.keepSeq({ ...c, scale: true, width: 7 }, { ...c, scale: true, width: 7, preset: 9 }).width, 5, 'another scale: still sequential');
+  assert.equal(X.keepSeq({ ...c, scale: true, width: 4 }, { ...c, scale: true, width: 4, preset: 9 }).width, 4, 'fingers stay');
+  // Recorded on the owner's Launchpad X (2026-12-30): C# Major with width 8 (sent by lpx64). Bottom row, then the first pad of rows 2 and 3.
+  g = X.noteGrid({ ...c, scale: true, trans: 1, preset: 1, width: 8 });
+  assert.deepEqual([56, 57, 58, 59, 60, 61, 62, 63, 48, 40].map((i) => g[i].n), [37, 39, 41, 42, 44, 46, 48, 49, 51, 65]);
   g = X.noteGrid({ ...c, oct: 5, trans: 12 });
   assert.equal(g[0], null, 'past 127: no note');
 });

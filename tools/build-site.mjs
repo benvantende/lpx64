@@ -33,7 +33,7 @@ fs.writeFileSync(path.join(dir, "manifest.webmanifest"), JSON.stringify({
   scope: "./",
   display: "standalone",
   launch_handler: { client_mode: "focus-existing" },   // opening it again brings the open window forward
-  background_color: "#15171a",
+  background_color: "#3d434e",
   theme_color: "#15171a",
   icons: [
     { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
